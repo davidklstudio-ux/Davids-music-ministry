@@ -41,6 +41,16 @@
     @media(max-width:640px){.resource-filter,.resource-filter.name-filter{flex:1;min-width:145px}.resource-count{order:3;width:100%;margin:0}}
   </style>
   <style>
+    .premium-products{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .premium-thumbnail{position:relative;display:block;aspect-ratio:16/9;margin-bottom:11px;overflow:hidden;border-radius:6px;background:#090a0d}
+    .premium-thumbnail img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
+    .premium-thumbnail:hover img{transform:scale(1.04)}
+    .premium-thumbnail-play{position:absolute;inset:0;display:grid;place-items:center;background:#0002;color:#fff}
+    .premium-thumbnail-play svg{width:38px;height:38px;padding:9px;border:1px solid #ffffffb8;border-radius:50%;background:#111a}
+    @media(max-width:900px){.premium-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:640px){.premium-products{grid-template-columns:1fr}}
+  </style>
+  <style>
     .topbar{position:sticky}.mobile-menu{position:absolute;top:69px;right:max(15px,calc((100vw - var(--max))/2));z-index:8;display:none;min-width:220px;padding:7px;border:1px solid var(--line);border-radius:11px;background:#111418;box-shadow:var(--shadow)}.mobile-menu.open{display:grid}.mobile-menu a{padding:9px 11px;border-radius:7px;color:#d9dbd5;font-size:11px}.mobile-menu a:hover{background:#22262b;color:var(--gold2)}.community-qr img{transform:scale(2);transform-origin:center}.light .mobile-menu{background:#fff}.light .mobile-menu a{color:#343a37}.light .mobile-menu a:hover{background:#f2efe6;color:#715513}
     @media(max-width:640px){.mobile-menu{top:61px;right:15px}}
   </style>
@@ -357,9 +367,10 @@
   </script>
   <script>
     const premiumProducts=[
-      {name:'Davids Indian Real Loop 1',demo:'https://youtu.be/uUdAjN0uSP8',price:600},
-      {name:'Davids Indian Real Loop 2',demo:'https://youtu.be/cb9obsE_SAI',price:600},
-      {name:'Davids Indian HQ Tone',demo:'https://youtu.be/uwcuOOlIiuI',price:600}
+      {name:'Davids Indian Real Loop 1',demo:'https://youtu.be/uUdAjN0uSP8',videoId:'uUdAjN0uSP8',price:600},
+      {name:'Davids Indian Real Loop 2',demo:'https://youtu.be/cb9obsE_SAI',videoId:'cb9obsE_SAI',price:600},
+      {name:'Davids Indian Real Loop 3',demo:'https://youtu.be/duM2CLYiKaA',videoId:'duM2CLYiKaA',price:500},
+      {name:'Davids Indian HQ Tone',demo:'https://youtu.be/uwcuOOlIiuI',videoId:'uwcuOOlIiuI',price:600}
     ];
     const paymentQrFallback=document.querySelector('[data-image="paymentQr"]');
     const premiumCard=[...document.querySelectorAll('.directory-card')].find(card=>card.querySelector('.directory-top h3')?.textContent==='Davids Premium Packs');
@@ -369,7 +380,7 @@
     premiumCard.querySelector('.catalog').replaceChildren(shop);
     const productGrid=shop.querySelector('.premium-products'),cartRows=shop.querySelector('#shopCartItems'),cartButton=document.querySelector('#cartButton'),checkoutButton=shop.querySelector('.checkout-button'),cartCount=document.createElement('span'),cartItems=new Set();
     cartCount.className='cart-badge';cartCount.id='cartCount';cartCount.setAttribute('aria-live','polite');cartCount.hidden=true;cartButton.style.position='relative';cartButton.append(cartCount);
-    productGrid.innerHTML=premiumProducts.map((product,index)=>`<article class="premium-product" data-format="Yamaha expansion packs (.cpf)" data-models="yamaha-cpf"><h4>${product.name}</h4><small class="product-format">Premium instrument pack</small><p class="product-price">₹${product.price.toLocaleString('en-IN')} <span>each</span></p><div class="card-actions"><a class="mini-btn" href="${product.demo}" target="_blank" rel="noopener" aria-label="Watch demo for ${product.name}"><span aria-hidden="true">▶</span> Demo</a><button class="mini-btn product-cart" type="button" data-product="${index}" aria-pressed="false">Add to cart</button></div></article>`).join('');
+    productGrid.innerHTML=premiumProducts.map((product,index)=>`<article class="premium-product" data-format="Yamaha expansion packs (.cpf)" data-models="yamaha-cpf"><a class="premium-thumbnail" href="${product.demo}" target="_blank" rel="noopener" aria-label="Watch ${product.name} YouTube demo"><img src="https://img.youtube.com/vi/${product.videoId}/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="premium-thumbnail-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></a><h4>${product.name}</h4><small class="product-format">Premium instrument pack</small><p class="product-price">₹${product.price.toLocaleString('en-IN')} <span>each</span></p><div class="card-actions"><a class="mini-btn" href="${product.demo}" target="_blank" rel="noopener" aria-label="Watch demo for ${product.name}"><span aria-hidden="true">▶</span> Demo</a><button class="mini-btn product-cart" type="button" data-product="${index}" aria-pressed="false">Add to cart</button></div></article>`).join('');
     window.decorateCatalogRows(premiumCard);window.refreshFilterOptions();window.filterResources();
     function renderRows(container,indices,removable=false){
       container.replaceChildren();
