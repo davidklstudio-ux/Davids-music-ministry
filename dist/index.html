@@ -49,6 +49,13 @@
     .premium-thumbnail-play svg{width:38px;height:38px;padding:9px;border:1px solid #ffffffb8;border-radius:50%;background:#111a}
     @media(max-width:900px){.premium-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:640px){.premium-products{grid-template-columns:1fr}}
+    .catalog-item.playlist-item{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:12px}
+    .playlist-thumbnail{position:relative;display:block;width:112px;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--line);border-radius:5px;background:#090a0d}
+    .playlist-thumbnail img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
+    .playlist-thumbnail:hover img{transform:scale(1.05)}
+    .playlist-thumbnail-play{position:absolute;inset:0;display:grid;place-items:center;background:#0002;color:#fff}
+    .playlist-thumbnail-play svg{width:30px;height:30px;padding:7px;border:1px solid #ffffffb8;border-radius:50%;background:#111a}
+    @media(max-width:640px){.catalog-item.playlist-item{grid-template-columns:92px minmax(0,1fr);gap:9px}.playlist-thumbnail{width:92px}.playlist-actions{grid-column:1/-1;justify-content:flex-end}}
   </style>
   <style>
     .topbar{position:sticky}.mobile-menu{position:absolute;top:69px;right:max(15px,calc((100vw - var(--max))/2));z-index:8;display:none;min-width:220px;padding:7px;border:1px solid var(--line);border-radius:11px;background:#111418;box-shadow:var(--shadow)}.mobile-menu.open{display:grid}.mobile-menu a{padding:9px 11px;border-radius:7px;color:#d9dbd5;font-size:11px}.mobile-menu a:hover{background:#22262b;color:var(--gold2)}.community-qr img{transform:scale(2);transform-origin:center}.light .mobile-menu{background:#fff}.light .mobile-menu a{color:#343a37}.light .mobile-menu a:hover{background:#f2efe6;color:#715513}
@@ -349,7 +356,7 @@
         card.querySelector('.catalog').innerHTML=`<div class="catalog-list playlist-items">${playlist.videos.map(video=>{
           const hasDownload=Boolean(video.downloadUrl&&video.downloadUrl!=='#');
           const action=hasDownload?'Download':'Add link';
-          return `<div class="catalog-item playlist-item"><span class="playlist-name"><strong>${escapeHtml(video.title)}</strong><small>YouTube playlist video</small></span><span class="playlist-actions"><a class="mini-btn" href="https://www.youtube.com/watch?v=${video.videoId}&amp;list=${playlist.playlistId}" target="_blank" rel="noopener" aria-label="Watch YouTube demo: ${escapeHtml(video.title)}"><svg class="youtube-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff0033" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8Z"/><path fill="#fff" d="m9.7 15.4 5.8-3.4-5.8-3.4v6.8Z"/></svg>Demo</a><a class="mini-btn" href="#" ${hasDownload?'':'data-empty-link'} aria-label="${action} Google Drive link for ${escapeHtml(video.title)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/></svg>${action}</a></span></div>`;
+          return `<div class="catalog-item playlist-item"><a class="playlist-thumbnail" href="https://www.youtube.com/watch?v=${video.videoId}&amp;list=${playlist.playlistId}" target="_blank" rel="noopener" aria-label="Watch YouTube demo: ${escapeHtml(video.title)}"><img src="https://img.youtube.com/vi/${video.videoId}/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="playlist-thumbnail-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></a><span class="playlist-name"><strong>${escapeHtml(video.title)}</strong><small>YouTube playlist video</small></span><span class="playlist-actions"><a class="mini-btn" href="#" ${hasDownload?'':'data-empty-link'} aria-label="${action} Google Drive link for ${escapeHtml(video.title)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/></svg>${action}</a></span></div>`;
         }).join('')}</div>`;
         window.decorateCatalogRows(card);
       }
