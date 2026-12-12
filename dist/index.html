@@ -3,478 +3,171 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090a0d">
-  <meta name="description" content="Gospel arranger styles, tones and keyboard packs from David's Music Ministry.">
-  <title>David's Music Ministry | Gospel Keyboard Resources</title>
-  <link rel="icon" type="image/png" href="assets/david-ministry-logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    .credential .instrument-line{display:block;margin-top:6px;color:var(--muted);font-size:9px}.order-pack-summary{margin:0;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);font-size:11px;font-weight:700}.instrument-help{display:block;margin-top:5px;color:var(--muted);font-size:9px;line-height:1.5}.instrument-help-link{display:block;margin-top:6px;color:var(--gold2);font-size:10px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-  </style>
-  <style>
-    :root{color-scheme:dark;--bg:#090a0d;--surface:#101216;--surface2:#15181d;--surface3:#1b1f24;--line:#292d33;--text:#f5f2e9;--muted:#a2a49f;--gold:#e0b748;--gold2:#f2d87e;--green:#38c99a;--blue:#76a7e8;--red:#e98074;--shadow:0 20px 60px rgba(0,0,0,.34);--max:1180px}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 "DM Sans",sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}button{color:inherit;cursor:pointer}img{display:block;max-width:100%}.wrap{width:min(var(--max),calc(100% - 48px));margin-inline:auto}.display,.section-title,.brand-name{font-family:Manrope,sans-serif;letter-spacing:0}.topbar{height:70px;position:sticky;top:0;z-index:6;background:rgba(9,10,13,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}.top-inner{height:100%;display:flex;align-items:center;gap:22px}.brand{min-width:265px;display:flex;align-items:center;gap:12px}.brand-icon{width:42px;height:42px;border:1px solid #85702c;border-radius:11px;background:#17150e;color:var(--gold);display:grid;place-items:center;box-shadow:0 0 20px #d8a92b1c}.brand-icon svg{width:23px;height:23px}.brand-name{font-size:14px;font-weight:800;line-height:1.25}.brand-sub{display:block;margin-top:3px;color:var(--gold);font-size:10px;font-weight:600}.search{height:38px;min-width:130px;flex:1;max-width:330px;display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:20px;padding:0 13px;background:#101216;color:var(--muted)}.search svg{width:15px;height:15px;flex:none}.search input{width:100%;border:0;outline:0;color:var(--text);background:transparent;font-size:11px}.search input::placeholder{color:#777a7e}.head-actions{margin-left:auto;display:flex;align-items:center;gap:9px}.icon-btn{width:40px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--gold)}.icon-btn:hover{border-color:#a48636;background:var(--surface2)}.icon-btn svg{width:18px;height:18px}.theme-label{font-size:10px;font-weight:700}.theme-btn{width:auto;padding:0 12px;display:flex;align-items:center;gap:8px}.menu-btn{display:none}.hero{padding:42px 0 70px;overflow:hidden}.hero-shell{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(320px,.92fr) 1.08fr;gap:46px;align-items:center;padding:34px;border:1px solid #28292b;border-radius:24px;background:radial-gradient(ellipse at 25% 30%,#292215 0%,#141314 41%,#101216 76%);box-shadow:var(--shadow)}.hero-shell:before{content:"";position:absolute;z-index:-1;right:-60px;top:-115px;width:420px;height:420px;border:1px solid #dcb8441c;border-radius:50%;box-shadow:0 0 0 46px #dcb84408,0 0 0 94px #dcb84405}.hero-visual{min-width:0}.portrait{width:100%;height:290px;object-fit:cover;object-position:center 34%;border:1px solid #ab882d;border-radius:16px;box-shadow:0 0 35px #d8a92b22}.credential{margin-top:13px;padding:12px 15px;display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:13px;background:#101216d9}.credential-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--gold);background:#332913}.credential-icon svg{width:19px;height:19px}.credential strong{display:block;font:700 11px Manrope,sans-serif}.credential small{color:var(--gold2);font-size:10px}.credential-line{height:1px;background:var(--line);margin:9px 0}.credential .subline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px}.verse{margin-top:12px;padding:11px 14px;border:1px solid #584922;border-radius:12px;text-align:center;color:var(--gold2);font:italic 12px/1.5 Georgia,serif}.verse small{display:block;margin-top:3px;color:var(--gold);font:700 10px "DM Sans",sans-serif}.hero-copy{position:relative}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #735f27;border-radius:20px;background:#291f0d;color:var(--gold2);font-size:10px;font-weight:700}.pill.blue{border-color:#344965;background:#111c2a;color:#a9cafa}.pill svg{width:13px;height:13px}.hero h1{max-width:640px;margin:0 0 15px;font:800 clamp(31px,4vw,48px)/1.15 Manrope,sans-serif}.hero h1 em{font-style:normal;color:var(--gold2)}.hero-copy>p{color:#bcbdbb;font-size:13px;line-height:1.9;margin:0 0 14px}.hero-copy>p strong{color:#ece8dc}.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:20px 0}.fact{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#121418}.fact strong{display:block;color:var(--gold2);font:700 11px Manrope,sans-serif}.fact small{color:var(--muted);font-size:9px}.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:19px}.button{min-height:42px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #d2aa40;border-radius:9px;background:linear-gradient(135deg,#f1d36e,#c59425);color:#17140b;font-size:11px;font-weight:800;transition:transform .18s,filter .18s}.button:hover{transform:translateY(-2px);filter:brightness(1.08)}.button.secondary{border-color:#393d42;background:#1a1d22;color:var(--text)}.button.secondary:hover{border-color:#82703c;background:#202329}.button svg{width:16px;height:16px}.section{padding:60px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:22px}.section-kicker{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.section-title{margin:4px 0 0;font-size:27px;font-weight:800}.section-intro{max-width:540px;margin:0;color:var(--muted);font-size:12px}.notice{margin:17px 0;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #705c29;border-radius:10px;background:#211b0e;color:#efdb9e;font-size:11px}.notice strong{font-weight:800}.notice a{color:var(--gold2);font-weight:700;text-decoration:underline;text-underline-offset:3px}.directory{display:grid;gap:11px}.directory-card{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:17px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(100deg,#131519,#101216);transition:border-color .2s,transform .2s}.directory-card:hover{transform:translateY(-2px);border-color:#76632b}.row-number{width:48px;height:48px;display:grid;place-items:center;border:1px solid #57471f;border-radius:13px;background:#221b0d;color:var(--gold);font:800 15px Manrope,sans-serif}.directory-content{min-width:0}.directory-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:3px}.directory-top h3{margin:0;font:800 15px Manrope,sans-serif}.badge{padding:3px 7px;border-radius:20px;background:#1a2e28;color:#62d6ad;font-size:9px;font-weight:800}.badge.gold{background:#332810;color:#f0d26d}.directory-content p{margin:0 0 7px;color:var(--muted);font-size:11px}.directory-content small{display:block;color:#b4b5b1;font-size:10px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{padding:3px 7px;border:1px solid #34383d;border-radius:5px;background:#191c21;color:#b7bab9;font-size:9px}.directory-side{display:flex;align-items:center;gap:13px}.file-count{text-align:right;color:var(--muted);font-size:9px;white-space:nowrap}.file-count strong{display:block;color:var(--gold2);font:800 15px Manrope,sans-serif}.directory-side .button{min-width:100px}.catalog{display:none;grid-column:2/-1;width:100%;padding:14px 0 0;border-top:1px solid var(--line)}.directory-card.expanded .catalog{display:block}.catalog-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.catalog-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#0c0e11}.catalog-item strong{display:block;font-size:10px}.catalog-item small{color:var(--muted);font-size:9px}.catalog-item a{color:var(--gold2);font-size:10px;font-weight:700;white-space:nowrap}.featured{border-top:1px solid #1c1e22;border-bottom:1px solid #1c1e22;background:#0d0f12}.featured-toolbar{display:flex;align-items:center;gap:10px}.counter{color:var(--gold2);font-size:10px;font-weight:700}.featured-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.featured-card{display:grid;grid-template-columns:52px minmax(0,1fr);gap:13px;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}.cover{width:52px;height:52px;display:grid;place-items:center;border:1px solid #59491f;border-radius:11px;background:linear-gradient(145deg,#29210f,#171819);color:var(--gold)}.cover svg{width:24px;height:24px}.featured-info{min-width:0}.featured-info h3{font:800 12px/1.4 Manrope,sans-serif;margin:0 0 4px}.featured-meta{color:var(--muted);font-size:9px}.featured-info p{margin:6px 0;color:#c3c2bb;font-size:10px}.card-actions{display:flex;gap:7px;margin-top:9px}.mini-btn{height:30px;padding:0 9px;display:inline-flex;align-items:center;gap:6px;border:1px solid #35393e;border-radius:6px;background:#191c21;color:var(--text);font-size:9px;font-weight:700}.mini-btn:hover{border-color:#8a7132;color:var(--gold2)}.mini-btn svg{width:13px;height:13px}.community{padding:55px 0;background:radial-gradient(ellipse at 60% 15%,#173026 0%,#111916 38%,#0c1110 100%);border-block:1px solid #243a30}.community-grid{display:grid;grid-template-columns:1fr 290px;gap:45px;align-items:center}.community h2{font:800 29px/1.2 Manrope,sans-serif;margin:7px 0 12px}.community p{max-width:620px;color:#b6c1ba;font-size:12px}.community-points{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}.community-point{display:flex;align-items:center;gap:8px;color:#d7dfda;font-size:10px}.community-point svg{width:16px;height:16px;color:var(--green);flex:none}.community-qr{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid #355244;border-radius:13px;background:#0c1511}.community-qr img{width:83px;height:83px;object-fit:cover;border-radius:7px;background:#fff}.community-qr strong{display:block;font:800 11px Manrope,sans-serif}.community-qr small{display:block;margin:4px 0 8px;color:#9eaaa2;font-size:9px}.premium{padding:60px 0}.premium-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:45px;align-items:center}.premium-copy h2{font:800 31px/1.2 Manrope,sans-serif;margin:7px 0 12px}.premium-copy p{max-width:570px;color:var(--muted);font-size:12px}.premium-list{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:20px 0}.premium-list span{display:flex;align-items:center;gap:8px;color:#d0d1cd;font-size:10px}.premium-list svg{width:15px;height:15px;color:var(--gold);flex:none}.pack-card{padding:22px;border:1px solid #574921;border-radius:15px;background:linear-gradient(135deg,#211b0e,#151619 60%);box-shadow:var(--shadow)}.pack-card .pack-label{color:var(--gold);font-size:9px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}.pack-card h3{font:800 18px Manrope,sans-serif;margin:6px 0 11px}.pack-card ul{list-style:none;padding:0;margin:0 0 16px}.pack-card li{padding:7px 0;border-bottom:1px solid #33302a;color:#c7c5bc;font-size:10px}.pack-card li:before{content:"+";margin-right:8px;color:var(--gold)}.pack-card .button{width:100%}.testimonial-section{background:#0e1013;border-top:1px solid #212429}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}.stat{padding:15px;border:1px solid var(--line);border-radius:10px;background:#121418;text-align:center}.stat strong{display:block;color:var(--gold2);font:800 20px Manrope,sans-serif}.stat small{color:var(--muted);font-size:9px}.review-filters{display:flex;flex-wrap:wrap;gap:7px;margin:20px 0 14px}.filter{padding:6px 10px;border:1px solid var(--line);border-radius:18px;background:#14171b;color:#afb2b1;font-size:9px;font-weight:700}.filter.active,.filter:hover{border-color:#8a7132;color:var(--gold2);background:#211c10}.reviews{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.review{padding:16px;border:1px solid var(--line);border-radius:12px;background:#13161a}.review-stars{color:var(--gold);font-size:11px;letter-spacing:2px}.review blockquote{margin:8px 0 12px;color:#c9cac5;font-size:10px;line-height:1.75}.review-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.review-author strong{display:block;font:700 10px Manrope,sans-serif}.review-author small{color:var(--muted);font-size:9px}.helpful{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#1a1d21;color:#aeb1b0;font-size:9px}.feedback{margin-top:22px;padding:22px;border:1px solid #39301c;border-radius:13px;background:#17140f;display:flex;align-items:center;justify-content:space-between;gap:20px}.feedback h3{font:800 15px Manrope,sans-serif;margin:0 0 3px}.feedback p{margin:0;color:var(--muted);font-size:10px}.footer{padding:40px 0 20px;border-top:1px solid #24272c;background:#08090b}.footer-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:26px;padding-bottom:27px}.footer-brand{max-width:290px}.footer-brand p{color:var(--muted);font-size:10px}.footer h3{margin:3px 0 11px;color:var(--gold);font:800 10px Manrope,sans-serif;letter-spacing:1px}.footer-links{display:grid;gap:6px}.footer-links a,.footer-links button{padding:0;border:0;background:transparent;text-align:left;color:#b7bab9;font-size:10px}.footer-links a:hover,.footer-links button:hover{color:var(--gold2)}.socials{display:flex;gap:7px;margin-top:14px}.socials a{width:31px;height:31px;display:grid;place-items:center;border:1px solid var(--line);border-radius:7px;color:var(--gold2)}.socials svg{width:14px;height:14px}.newsletter{display:flex;margin-top:9px}.newsletter input{width:100%;min-width:0;height:34px;padding:0 9px;border:1px solid var(--line);border-radius:6px 0 0 6px;background:#111418;color:var(--text);font-size:9px;outline:0}.newsletter button{height:34px;padding:0 10px;border:0;border-radius:0 6px 6px 0;background:var(--gold);color:#17140b;font-size:9px;font-weight:800}.footer-bottom{padding-top:15px;border-top:1px solid #202328;display:flex;justify-content:space-between;gap:15px;color:#8c908f;font-size:9px}.modal{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:16px;background:#000b}.modal.open{display:flex}.dialog{position:relative;width:min(760px,100%);max-height:90vh;overflow:auto;border:1px solid #3a3e43;border-radius:16px;background:#111418;box-shadow:0 30px 90px #000c}.dialog-head{position:sticky;top:0;z-index:2;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#111418}.dialog-head h2{margin:0;font:800 17px Manrope,sans-serif}.close{width:33px;height:33px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:#1a1d21;color:#d8d9d3}.close svg{width:15px;height:15px}.order-content{padding:20px}.order-layout{display:grid;grid-template-columns:1fr 220px;gap:18px}.order-form{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:grid;gap:5px}.field.wide{grid-column:1/-1}.field label{color:#c3c5c1;font-size:10px;font-weight:700}.field input,.field textarea{width:100%;min-height:39px;padding:9px 10px;border:1px solid #35393e;border-radius:7px;background:#0b0d10;color:var(--text);outline:0;font-size:11px}.field input:focus,.field textarea:focus{border-color:var(--gold)}.field textarea{min-height:65px;resize:vertical}.field input[type=file]{padding:7px;font-size:9px}.payment{padding:12px;border:1px solid var(--line);border-radius:10px;background:#0c0e11}.payment img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#fff}.payment strong{display:block;margin-top:9px;font-size:10px}.payment small{display:block;color:var(--muted);font-size:9px}.order-foot{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:14px}.order-foot p{max-width:390px;margin:0;color:var(--muted);font-size:9px}.toast{position:fixed;z-index:12;left:50%;bottom:18px;transform:translate(-50%,15px);padding:10px 14px;border:1px solid #464a4f;border-radius:9px;background:#191c20;color:var(--text);font-size:10px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}body.light{color-scheme:light;--bg:#f4f2ec;--surface:#fff;--surface2:#f1efe9;--surface3:#eae7de;--line:#dedbd1;--text:#191b1c;--muted:#656a68;--shadow:0 18px 50px #28221012}.light .topbar{background:#f4f2ecee}.light .search,.light .directory-card,.light .featured-card,.light .stat,.light .review,.light .credential,.light .fact{background:#fff}.light .hero-shell{background:radial-gradient(ellipse at 25% 30%,#f0e4bd 0%,#f5f2e9 43%,#fff 100%)}.light .hero-copy>p,.light .directory-content small,.light .featured-info p,.light .review blockquote{color:#545854}.light .directory-card,.light .section,.light .premium{background-color:transparent}.light .featured,.light .testimonial-section,.light .footer{background:#eeece5}.light .community{background:linear-gradient(110deg,#e1ede6,#f3f3ec)}.light .community p,.light .community-point{color:#3e5046}.light .community-qr,.light .pack-card{background:#fff}.light .pack-card li{color:#53554f}.light .review,.light .catalog-item{background:#fff}.light .catalog-item{border-color:var(--line)}
-    @media(max-width:900px){.brand{min-width:220px}.top-inner{gap:12px}.hero-shell{grid-template-columns:.9fr 1.1fr;gap:25px;padding:25px}.hero h1{font-size:36px}.community-grid{grid-template-columns:1fr 240px;gap:25px}.footer-grid{grid-template-columns:1.2fr 1fr 1fr}.footer-grid>div:last-child{grid-column:2/-1}}
-    @media(max-width:640px){.wrap{width:min(100% - 30px,520px)}.topbar{height:62px}.top-inner{gap:9px}.brand{min-width:0;flex:1;gap:8px}.brand-icon{width:36px;height:36px;border-radius:9px}.brand-name{font-size:11px}.brand-sub{font-size:8px}.search{display:none}.head-actions{gap:6px}.icon-btn{width:35px;height:35px}.theme-label{display:none}.theme-btn{padding:0;justify-content:center;width:35px}.menu-btn{display:grid}.hero{padding:18px 0 44px}.hero-shell{grid-template-columns:1fr;gap:22px;padding:15px;border-radius:18px}.portrait{height:220px;object-position:center 34%}.credential{padding:10px 12px}.hero h1{font-size:33px}.hero-copy>p{font-size:12px}.facts{gap:7px}.fact{padding:9px}.hero-actions{display:grid;grid-template-columns:1fr}.hero-actions .button{width:100%}.section{padding:43px 0}.section-head{align-items:flex-start;flex-direction:column;gap:7px}.section-title{font-size:23px}.section-intro{font-size:11px}.notice{align-items:flex-start;flex-direction:column;font-size:10px}.directory{gap:9px}.directory-card{grid-template-columns:41px minmax(0,1fr);gap:10px;padding:12px}.row-number{width:39px;height:39px;border-radius:10px;font-size:12px;grid-row:1}.directory-top h3{font-size:12px}.directory-content p{font-size:10px}.directory-content small{font-size:9px}.directory-side{grid-column:2;justify-content:space-between}.file-count{display:flex;align-items:baseline;gap:5px;text-align:left}.file-count strong{font-size:12px}.directory-side .button{min-height:34px;min-width:87px;padding:0 9px;font-size:9px}.directory-card.expanded .catalog{grid-column:1/-1}.catalog-list{grid-template-columns:1fr}.featured-grid{grid-template-columns:1fr}.featured-toolbar{width:100%;justify-content:space-between}.featured-toolbar .button{min-height:36px;padding:0 10px;font-size:9px}.community{padding:42px 0}.community-grid{grid-template-columns:1fr;gap:19px}.community h2{font-size:25px}.community-points{grid-template-columns:1fr;gap:9px}.community-qr{max-width:340px}.premium-grid{grid-template-columns:1fr;gap:23px}.premium-copy h2{font-size:27px}.premium-list{gap:9px 6px}.premium-list span{font-size:9px}.pack-card{padding:18px}.stats{grid-template-columns:1fr 1fr;gap:7px}.stat{padding:11px 7px}.stat strong{font-size:17px}.reviews{grid-template-columns:1fr}.feedback{align-items:flex-start;flex-direction:column;padding:16px}.footer-grid{grid-template-columns:1fr 1fr;gap:22px 16px}.footer-grid>div:first-child{grid-column:1/-1}.footer-grid>div:last-child{grid-column:auto}.footer-bottom{flex-direction:column;gap:4px}.order-layout{grid-template-columns:1fr}.payment{display:grid;grid-template-columns:78px 1fr;gap:0 11px;align-items:center}.payment img{grid-row:1/3;width:78px}.payment strong,.payment small{grid-column:2}.payment strong{align-self:end;margin:0}.payment small{align-self:start}.order-form{gap:9px}.order-content{padding:14px}.dialog-head{padding:13px 14px}.order-foot{align-items:stretch;flex-direction:column}.order-foot .button{width:100%}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
-    .credential-icon{overflow:hidden;background:#332913}.credential-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
-    .catalog-list.playlist-items{grid-template-columns:1fr}.catalog-item.playlist-item{align-items:center}.playlist-name{min-width:0;overflow-wrap:anywhere}.playlist-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.playlist-actions .mini-btn{height:32px;white-space:nowrap}.youtube-icon{width:15px;height:15px;flex:none}
-    @media(max-width:640px){.catalog-item.playlist-item{align-items:flex-start;flex-direction:column}.playlist-actions{justify-content:flex-start;width:100%}}
-    .brand-icon{overflow:hidden;border-radius:50%;background:#fff;padding:0}
-    .brand-icon svg{display:none}
-    .brand-icon::after{content:"";display:block;width:100%;height:100%;background:url("assets/david-ministry-logo.png") center/cover no-repeat}
-  </style>
-  <style>
-    .resource-tools{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--line)}
-    .resource-filter{display:grid;gap:4px;min-width:160px;color:var(--muted);font-size:10px;font-weight:700}.resource-filter.name-filter{flex:1;min-width:190px}
-    .resource-filter select,.resource-filter input{width:100%;min-width:0;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);font:600 11px "DM Sans",sans-serif}
-    .resource-count{margin-left:auto;color:var(--muted);font-size:10px}
-    .resource-tools .button{min-height:34px;padding:0 10px;font-size:10px}
-    .directory-card[hidden],.catalog-item[hidden],.premium-product[hidden],.featured-card[hidden]{display:none!important}
-    .review-source{display:inline-block;margin-top:7px;color:var(--gold2);font-size:9px;font-weight:700}
-    .premium-shop{margin-top:32px}.shop-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:14px}.shop-head h3{margin:3px 0 0;font:800 19px Manrope,sans-serif}.shop-head p{margin:0;color:var(--muted);font-size:10px}.premium-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.premium-product{min-width:0;padding:15px;border:1px solid #4a4026;border-radius:10px;background:#111317}.premium-product h4{min-height:38px;margin:0 0 10px;font:800 12px/1.45 Manrope,sans-serif}.product-price{margin:0 0 12px;color:var(--gold2);font:800 16px Manrope,sans-serif}.product-price span{color:var(--muted);font:500 10px "DM Sans",sans-serif}.premium-product .card-actions{flex-wrap:wrap}.premium-product .mini-btn{justify-content:center}.premium-product .product-cart{flex:1}.premium-product .product-cart[aria-pressed="true"]{border-color:#76632b;color:var(--gold2)}.cart-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e3bb4e;color:#16130a;font-size:9px;font-weight:800;line-height:17px}.light .premium-product{background:#fff;border-color:var(--line)}
-    @media(max-width:640px){.premium-shop{margin-top:23px}.shop-head{align-items:flex-start;flex-direction:column;gap:4px}.premium-products{grid-template-columns:1fr}.premium-product h4{min-height:0}.premium-product .mini-btn{min-height:34px}}
-    .cart-area{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.cart-area h4{margin:0 0 8px;font:800 12px Manrope,sans-serif}.cart-items,.order-pack-summary{display:grid;gap:0}.cart-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:9px 3px;border-bottom:1px solid var(--line);font-size:11px}.cart-row-name{min-width:0;font-weight:700}.cart-row-price{white-space:nowrap;color:var(--gold2);font-weight:800}.cart-row-remove{padding:3px 6px;border:0;background:transparent;color:var(--muted);font-size:10px;text-decoration:underline;text-underline-offset:2px}.cart-row-remove:hover{color:var(--red)}.cart-empty{margin:0;padding:9px 2px;color:var(--muted);font-size:10px}.cart-total{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding-top:11px}.cart-summary-text{margin-right:auto;color:var(--muted);font-size:10px}.cart-total-value{color:var(--gold2);font:800 14px Manrope,sans-serif}.checkout-button{min-height:36px;padding-inline:13px}.checkout-button:disabled{opacity:.45;cursor:not-allowed;transform:none}.order-pack-summary{padding:3px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}.order-pack-summary .cart-row{padding:9px 0}.order-summary-total{display:flex;justify-content:space-between;padding:10px 1px 2px;font-size:11px;font-weight:800}.order-summary-total strong{color:var(--gold2)}.payment-code{width:190px;aspect-ratio:1;display:grid;place-items:center;padding:8px;border-radius:8px;background:#fff}.payment-code img,.payment-code canvas{width:100%!important;height:100%!important;object-fit:contain}.payment-total{display:block;color:var(--gold2);font:800 19px Manrope,sans-serif}.payment-support{width:100%;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:3px;text-align:center}.payment-support strong{font:800 11px Manrope,sans-serif}.payment-support span{color:var(--muted);font-size:9px}.payment-support a{color:var(--gold2);font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px}.field select{width:100%;height:40px;padding:0 10px;border:1px solid #35393e;border-radius:7px;background:#0b0d10;color:var(--text);outline:0;font:500 12px "DM Sans",sans-serif}.field select:focus{border-color:var(--gold)}.paid-confirm{display:flex;align-items:flex-start;gap:8px;color:var(--text);font-size:10px;font-weight:700}.paid-confirm input{width:auto;flex:none;margin:3px 0 0;accent-color:var(--gold)}.light .premium-cart-summary{border-color:var(--line)}.light .cart-row{border-color:var(--line)}.light .field select{background:#fff;color:#202420;border-color:#bfc1ba}
-    @media(max-width:640px){.cart-total{flex-wrap:wrap;gap:10px}.cart-summary-text{flex-basis:100%;margin:0}.checkout-button{width:100%}.cart-row{grid-template-columns:minmax(0,1fr) auto auto;gap:7px;font-size:10px}.payment-code{width:160px}}
-    @media(max-width:640px){.resource-filter,.resource-filter.name-filter{flex:1;min-width:145px}.resource-count{order:3;width:100%;margin:0}}
-  </style>
-  <style>
-    .premium-products{grid-template-columns:repeat(4,minmax(0,1fr))}
-    .premium-thumbnail{position:relative;display:block;aspect-ratio:16/9;margin-bottom:11px;overflow:hidden;border-radius:6px;background:#090a0d}
-    .premium-thumbnail img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
-    .premium-thumbnail:hover img{transform:scale(1.04)}
-    .premium-thumbnail-play{position:absolute;inset:0;display:grid;place-items:center;background:#0002;color:#fff}
-    .premium-thumbnail-play svg{width:38px;height:38px;padding:9px;border:1px solid #ffffffb8;border-radius:50%;background:#111a}
-    @media(max-width:900px){.premium-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:640px){.premium-products{grid-template-columns:1fr}}
-    .catalog-item.playlist-item{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:12px}
-    .playlist-thumbnail{position:relative;display:block;width:112px;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--line);border-radius:5px;background:#090a0d}
-    .playlist-thumbnail img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
-    .playlist-thumbnail:hover img{transform:scale(1.05)}
-    .playlist-thumbnail-play{position:absolute;inset:0;display:grid;place-items:center;background:#0002;color:#fff}
-    .playlist-thumbnail-play svg{width:30px;height:30px;padding:7px;border:1px solid #ffffffb8;border-radius:50%;background:#111a}
-    @media(max-width:640px){.catalog-item.playlist-item{grid-template-columns:92px minmax(0,1fr);gap:9px}.playlist-thumbnail{width:92px}.playlist-actions{grid-column:1/-1;justify-content:flex-end}}
-  </style>
-  <style>
-    .topbar{position:sticky}.mobile-menu{position:absolute;top:69px;right:max(15px,calc((100vw - var(--max))/2));z-index:8;display:none;min-width:220px;padding:7px;border:1px solid var(--line);border-radius:11px;background:#111418;box-shadow:var(--shadow)}.mobile-menu.open{display:grid}.mobile-menu a{padding:9px 11px;border-radius:7px;color:#d9dbd5;font-size:11px}.mobile-menu a:hover{background:#22262b;color:var(--gold2)}.community-qr img{transform:scale(2);transform-origin:center}.light .mobile-menu{background:#fff}.light .mobile-menu a{color:#343a37}.light .mobile-menu a:hover{background:#f2efe6;color:#715513}
-    @media(max-width:640px){.mobile-menu{top:61px;right:15px}}
-  </style>
-  <style>
-    .auth-dialog{width:min(460px,100%)}.auth-dialog [hidden]{display:none!important}.auth-content{padding:20px}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:18px}.auth-tab{min-height:36px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:700}.auth-tab.active{border-color:#8a7132;background:#211c10;color:var(--gold2)}.auth-fields{display:grid;gap:11px}.auth-field{display:grid;gap:5px}.auth-field label{color:#c3c5c1;font-size:10px;font-weight:700}.auth-field input{width:100%;height:40px;padding:0 11px;border:1px solid #35393e;border-radius:7px;background:#0b0d10;color:var(--text);outline:0;font-size:12px}.auth-field input:focus{border-color:var(--gold)}.auth-message{min-height:18px;margin:12px 0 0;color:#9ea49f;font-size:10px}.auth-message.error{color:#f0988e}.auth-message.success{color:#71d8b3}.auth-submit{width:100%;margin-top:7px}.auth-aux{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px}.auth-link{padding:0;border:0;background:transparent;color:var(--gold2);font-size:10px;text-decoration:underline;text-underline-offset:3px}.auth-privacy{margin:13px 0 0;color:var(--muted);font-size:9px;line-height:1.6}.auth-account{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}.auth-account strong{display:block;font-size:12px}.auth-account small{color:var(--muted);font-size:10px}
-    .password-entry{position:relative}.auth-field .password-entry input{padding-right:62px}.password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:4px 6px;border:0;background:transparent;color:var(--gold2);font-size:10px;font-weight:700}.visitor-count{color:var(--muted);font-size:9px}.visitor-count strong{margin-left:4px;color:var(--gold2);font-size:11px}
-    @media(max-width:640px){.auth-content{padding:16px}.auth-aux{align-items:flex-start;flex-direction:column}}
-  </style>
-  <style>
-    .auth-account{display:grid;gap:12px}
-    .auth-account-profile{padding-bottom:11px;border-bottom:1px solid var(--line)}
-    .auth-account-profile strong{font-size:13px}
-    .auth-account-profile small{display:block;margin-top:3px}
-    .auth-account .account-message{display:none;min-height:0;margin:0}
-    .auth-account .account-message:not(:empty){display:block}
-    .auth-signout{width:100%;justify-content:center}
-    .auth-signout:disabled{opacity:.65;cursor:wait}
-  </style>
-  <style>
-    body.light{--gold:#805700;--gold2:#76510a;--green:#16734f}
-    .light .pill,.light .notice,.light .notice a,.light .auth-tab.active{color:#f2d87e}
-    .light .pack-card .pack-label{color:#76510a}
-    .light .hero-copy>p strong{color:#191b1c}
-    .light .premium-list span{color:#454944}
-    .light .row-number,.light .credential-icon{color:#e0b748}
-    .light .button.secondary,.light .toast{color:#f5f2e9}
-    .light .verse{color:#684b09}
-    .light .field label,.light .auth-field label{color:#424744}
-    .light .field input,.light .field textarea,.light .auth-field input{border-color:#b9b8ad;background:#fff;color:#191b1c}
-    .light .field input::placeholder,.light .field textarea::placeholder,.light .auth-field input::placeholder{color:#717570}
-    .light .auth-message{color:#4d5551}
-    .community-qr{width:min(100%,252px);margin-inline:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:11px;border:1px solid #d9ddd9;border-radius:10px;background:#fff;text-align:center}
-    .community-qr-crop{width:min(100%,228px);aspect-ratio:1;overflow:hidden;border-radius:7px;background:#fff}
-    .community-qr-crop img{width:100%;height:100%;max-width:none;object-fit:cover;transform:scale(2.2);transform-origin:center}
-    .community-qr-caption{max-width:228px;margin:0;color:#37413b;font-size:11px;line-height:1.55}
-    .light .community-qr-caption{color:#37413b}
-    .light{--gold:#805900;--gold2:#765100;--green:#147a5e;--blue:#245fa6;--red:#a33f37}
-    .light .brand-sub,.light .section-kicker,.light .footer h3,.light .counter{color:#765100}
-    .light .icon-btn,.light .socials a{color:#765100}
-    .light .hero-copy>p{color:#444943}
-    .light .hero-copy>p strong{color:#242824}
-    .light .credential-icon{background:#f4e7bf;color:#6d4a00}
-    .light .credential small,.light .verse,.light .verse small{color:#684800}
-    .light .verse{background:#fffaf0;border-color:#c8a956}
-    .light .pill{background:#fff7df;border-color:#c7a44c;color:#684800}
-    .light .pill.blue{background:#edf4ff;border-color:#9bb9dc;color:#234f80}
-    .light .notice{background:#fff6d9;border-color:#c7a44c;color:#4f3b0b}
-    .light .notice a{color:#684800}
-    .light .row-number{background:#fff5d8;border-color:#c7a44c;color:#684800}
-    .light .badge{background:#e4f3eb;color:#176346}
-    .light .badge.gold{background:#fff2c7;color:#684800}
-    .light .directory-content small,.light .featured-info p,.light .premium-list span{color:#444943}
-    .light .chip{background:#f4f3ee;border-color:#c8c8bf;color:#424641}
-    .light .cover{background:#fff6df;border-color:#c7a44c;color:#765100}
-    .light .mini-btn{background:#fff;border-color:#bfc1ba;color:#202420}
-    .light .mini-btn:hover{background:#fff7df;border-color:#9b741a;color:#684800}
-    .light .community-point{color:#33453b}
-    .light .community-qr{background:#fff;border-color:#b9c8be}
-    .light .premium-list svg{color:#765100}
-    .light .pack-card{border-color:#c7a44c;background:linear-gradient(135deg,#fff8e6,#fff 65%)}
-    .light .pack-card li{border-color:#dedbd1;color:#424641}
-    .light .filter{background:#fff;color:#424641}
-    .light .filter.active,.light .filter:hover{background:#fff3ce;border-color:#a47a16;color:#684800}
-    .light .review-stars{color:#765100}
-    .light .review blockquote{color:#343934}
-    .review blockquote{font-size:12px}
-    .light .review-source{color:#684800}
-    .review-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0 14px}
-    .review-toolbar .review-filters{margin:0}
-    .review-carousel-controls{display:flex;align-items:center;gap:8px;flex:none}
-    .review-carousel-controls .icon-btn{width:34px;height:34px}
-    .review-position{min-width:68px;color:var(--muted);font-size:10px;text-align:center;font-variant-numeric:tabular-nums}
-    .reviews{display:flex;overflow-x:auto;gap:11px;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior-x:contain}
-    .reviews::-webkit-scrollbar{display:none}
-    .review{flex:0 0 calc((100% - 11px)/2);scroll-snap-align:start}
-    .review-context{display:block;margin-top:5px;color:var(--muted);font-size:9px;line-height:1.5}
-    .review-source{display:inline-block;margin-top:7px;color:var(--gold2);font-size:10px;font-weight:700}
-    .light .review-context{color:#505650}
-    .light .review-source{color:#684800}
-    @media(max-width:640px){.review-toolbar{align-items:flex-start;flex-direction:column}.review-carousel-controls{align-self:flex-end}.review{flex-basis:100%}}
-    .light .feedback{background:#fff8e6;border-color:#c7a44c}
-    .light .feedback p{color:#4b504b}
-    .light .footer-links a,.light .footer-links button{color:#3f4540}
-    .light .footer-links a:hover,.light .footer-links button:hover{color:#684800}
-    .light .footer-bottom{color:#555c56}
-    .light .newsletter input{background:#fff;border-color:#bfc1ba;color:#202420}
-    .light .newsletter input::placeholder{color:#606660}
-    .light .button.secondary,.light .toast{background:#fff;border-color:#aeb2aa;color:#202420}
-    .light .button.secondary:hover{background:#f4f1e7;border-color:#8d711e;color:#202420}
-    .light .dialog,.light .dialog-head{background:#fff;color:#202420}
-    .light .dialog{border-color:#c9cbc4}
-    .light .dialog-head{border-color:#dedbd1}
-    .light .close{background:#f4f3ee;color:#343934}
-    .light .field input,.light .field textarea{background:#fff;color:#202420;border-color:#bfc1ba}
-    .light .field label{color:#343934}
-    .light .payment{background:#f7f6f1}
-    .light .order-foot p{color:#4b504b}
-    .light :focus-visible{outline:3px solid #2766a8;outline-offset:2px}
-  </style>
+  <meta name="theme-color" content="#121216">
+  <meta name="description" content="Free gospel keyboard styles, worship resources and affordable premium expansion packs from Karthick David.">
+  <title>David’s Music Ministry</title>
+  <link rel="icon" href="/assets/ministry-mark.webp" type="image/webp">
+  <link rel="apple-touch-icon" href="/assets/app-icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/ministry.css">
+  <script defer src="/assets/ministry-data.js"></script>
+  <script defer src="/assets/ministry.js"></script>
+  <script defer src="/assets/install-app.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="/assets/auth.js"></script>
 </head>
-<body>
-  <header class="topbar"><div class="wrap top-inner"><a class="brand" href="#top"><span class="brand-icon" id="brandIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v18M5 8h14M7 13h10M9 18h6"/><path d="M5 5h14v15H5z"/></svg></span><span><span class="brand-name" data-text="brand">David's Music Ministry</span><span class="brand-sub">Gospel Arranger Styles &amp; .cpf Packs</span></span></a><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/></svg><input id="searchInput" type="search" placeholder="Search by resource name..."></label><div class="head-actions"><button class="icon-btn theme-btn" id="themeToggle" type="button" aria-label="Toggle theme"><svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="theme-label" id="themeLabel">Light</span></button><button class="icon-btn" id="cartButton" type="button" aria-label="Premium pack order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l2.2 12.2a2 2 0 0 0 2 1.7h8.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg></button><button class="icon-btn menu-btn" id="menuButton" type="button" aria-label="Toggle navigation menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div></header>
-  <nav class="mobile-menu" id="mobileMenu" aria-label="Site navigation"><a href="#resources">Gospel resources</a><a href="#featured">Featured downloads</a><a href="#community">WhatsApp community</a><a href="#premium">Premium packs</a><a href="#testimonials">Testimonials</a><a href="#contact">Contact</a></nav>
-  <main id="top">
-    <section class="hero"><div class="wrap hero-shell"><div class="hero-visual"><img class="portrait" data-image="profilePhoto" src="assets/david-profile.jpeg" alt="Karthick David at his keyboard"><div class="credential"><span class="credential-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9h18l-2-5H5L3 9Zm2 0v10h14V9M9 19v-6h6v6"/><path d="M7 9v2m5-2v2m5-2v2"/></svg></span><div><strong>Music Teacher (Trinity College of London)</strong><small>Proprietor for Clef &amp; Melody Music Institute</small><div class="credential-line"></div><span class="subline"><span style="color:var(--green)">♧</span> Provides International Grade Certificates for Keyboard &amp; Piano</span><small class="instrument-line">Gospel musician · Keyboard, Piano, Drums &amp; Flute</small></div></div><div class="verse">“Sing to the LORD a new song; sing to the LORD, all the earth.”<small>— Psalm 96:1</small></div></div><div class="hero-copy"><div class="pills"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg>About Me · David's Music Ministry</span><span class="pill blue">♪ Low-Cost Ministry</span></div><h1>Empowering Gospel Musicians Worldwide with <em>HQ Styles, Tones &amp; Packs</em></h1><p>Welcome to <strong>David's Music Ministry</strong>. I am <strong>Karthick David</strong>, a <strong>Gospel Musician and Music Teacher</strong> certified by <strong>Trinity College of London</strong>, and proprietor for <strong>Clef &amp; Melody Music Institute</strong>, which provides International Grade certification for students and worship musicians. I play keyboard, piano, drums, and flute.</p><p>Our calling is to run a <strong>low-cost ministry</strong>, helping gospel musicians and church praise leaders with arranger styles, Indian and Western drum loops, multipads, tones, and expansion packs for Yamaha, Casio, and Korg keyboards.</p><div class="facts"><div class="fact"><strong>All Yamaha Keyboards</strong><small>Genos, Tyros, PSR-SX, PSR-S, I &amp; E series</small></div><div class="fact"><strong>Seamless Download Access</strong><small>Direct links, with no ad popups or waiting walls</small></div><div class="fact"><strong>Styles, Multipads, Tones &amp; Packs</strong><small>Indian and Western loops · Yamaha .cpf expansions</small></div><div class="fact"><strong>1,000+ Community</strong><small>Gospel keyboardists sharing resources worldwide</small></div></div><div class="hero-actions"><a class="button" href="#resources">Browse Gospel Downloads <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="button secondary" href="#premium">Explore Premium Packs (.cpf format)</a></div></div></div></section>
-  <section class="section" id="resources"><div class="wrap"><div class="section-head"><div><div class="section-kicker">Fast cloud storage · Direct downloads</div><h2 class="section-title">Gospel Keyboard Resources</h2></div><p class="section-intro">Browse the resource directory. Open a collection to see its items and download links.</p></div><div class="notice"><strong>NOTICE: Some files are password protected. Watch the demo video to find the password.</strong><a data-link="passwordVideo" href="#" target="_blank" rel="noopener">Watch demo videos for passwords ↗</a></div><div class="resource-tools"><label class="resource-filter name-filter">Name<input id="resourceNameFilter" type="search" placeholder="Search resource names" aria-label="Search resources by name"></label><label class="resource-filter">Format<select id="formatFilter"><option value="all">All formats</option></select></label><label class="resource-filter">Keyboard / compatibility<select id="modelFilter"><option value="all">All models</option></select></label><label class="resource-filter">Collection<select id="collectionFilter"><option value="all">All collections</option></select></label><span class="resource-count" id="resourceCount" aria-live="polite"></span><button class="button secondary" id="clearResourceFilters" type="button">Clear filters</button></div><div class="directory" id="directory"></div></div></section>
-    <section class="section featured" id="featured"><div class="wrap"><div class="section-head"><div><div class="section-kicker">Plug and play · Demo videos · Direct links</div><h2 class="section-title">Featured Gospel Arranger Styles</h2></div><div class="featured-toolbar"><span class="counter">101 resources</span><a class="button secondary" href="#resources">View all files <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div><div class="featured-grid" id="featuredGrid"></div></div></section>
-    <section class="community" id="community"><div class="wrap community-grid"><div><div class="section-kicker">1,000+ active church musicians</div><h2>Gospel Keyboardists Community</h2><p>Join musicians sharing weekly free style drops, chord progressions, Yamaha registration tutorials, and church worship conversations.</p><div class="community-points"><span class="community-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>Daily style and voice updates</span><span class="community-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>Yamaha, Casio and Korg tips</span><span class="community-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>Fellowship and prayer support</span></div><a class="button" data-link="community" href="#" target="_blank" rel="noopener">Join WhatsApp Community <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4A8 8 0 1 1 20 11.6Z"/></svg></a></div><div class="community-qr"><div class="community-qr-crop"><img data-image="whatsappQr" src="assets/whatsapp-contact-qr.jpeg" alt="WhatsApp QR code for contacting Karthick David"></div><p class="community-qr-caption">Scan this QR code with WhatsApp to contact Karthick personally about keyboard doubts or setup help. He will be glad to help.</p></div></div></section>
-    <section class="premium" id="premium"><div class="wrap premium-grid"><div class="premium-copy"><div class="section-kicker">Low-cost ministry pledge</div><h2>Bring a fuller sound to worship.</h2><p>Our heart is to equip church pianists and keyboardists, especially in small fellowship gatherings and rural ministries, with rich sounds without financial strain. Packs are compiled in .cpf format and customized for your keyboard hardware ID.</p><div class="premium-list"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>Real drum loops</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>Indian solo tones</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>Indian multipads</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>Western gospel kits</span></div><p>Have a song that needs a custom rhythm or tone setup? Send a request with your keyboard model.</p><button class="button secondary" id="customRequest" type="button">Request a custom style</button></div><div class="pack-card"><div class="pack-label">Featured collection</div><h3 data-text="packName">Davids Premium Packs</h3><ul><li>Real loops and Indian tones</li><li>Indian and Western multipads</li><li>Compiled for your instrument ID</li></ul><button class="button" id="openOrder" type="button">Explore .cpf Premium Packs <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></section>
-    <section class="section testimonial-section" id="testimonials"><div class="wrap"><div class="section-head"><div><div class="section-kicker">Voices from the sanctuary · Church musician feedback</div><h2 class="section-title">Appreciation for the Gospel Ministry</h2></div><p class="section-intro">Genuine viewer comments from David's Music Ministry videos, shown in their original words.</p></div><div class="review-toolbar"><div class="review-filters" id="reviewFilters"></div><div class="review-carousel-controls" aria-label="Review carousel controls"><button class="icon-btn" id="reviewsPrev" type="button" aria-label="Previous reviews" title="Previous reviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button><span class="review-position" id="reviewPosition" aria-live="polite"></span><button class="icon-btn" id="reviewsNext" type="button" aria-label="Next reviews" title="Next reviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button></div></div><div class="reviews" id="reviews" tabindex="0" aria-label="YouTube viewer comments"></div><div class="feedback"><div><h3>Are you using Brother David's styles in your church worship?</h3><p>Share a testimony or send a live service video link to encourage other musicians.</p></div><a class="button" data-link="feedback" href="#" target="_blank" rel="noopener">Share your testimony</a></div></div></section>
-  </main>
-  <footer class="footer" id="contact"><div class="wrap"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="#top"><span class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v18M5 8h14M7 13h10M9 18h6"/><path d="M5 5h14v15H5z"/></svg></span><span><span class="brand-name" data-text="brand">David's Music Ministry</span><span class="brand-sub">Gospel Arranger &amp; Keyboard Ministry</span></span></a><p>Equipping praise teams, church pianists, and gospel musicians with arranger styles, tones, and low-cost ministry packs.</p><div class="socials"><a data-social="youtube" href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7a3 3 0 0 0-2-2c-2-.6-9-.6-9-.6s-7 0-9 .6a3 3 0 0 0-2 2 30 30 0 0 0-.5 5 30 30 0 0 0 .5 5 3 3 0 0 0 2 2c2 .6 9 .6 9 .6s7 0 9-.6a3 3 0 0 0 2-2 30 30 0 0 0 .5-5 30 30 0 0 0-.5-5ZM10 16V8l7 4-7 4Z"/></svg></a><a data-social="facebook" href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V8c0-.9.3-1.5 1.6-1.5h1.7V3.7c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2H7.3V13h2.8v8h3.4Z"/></svg></a><a data-social="instagram" href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a></div></div><div><h3>GOSPEL RESOURCES</h3><div class="footer-links" id="footerCategories"></div></div><div><h3>CONTACT DETAILS</h3><div class="footer-links"><a data-link="directContact" href="#" target="_blank" rel="noopener">WhatsApp: Direct</a><a data-link="email" href="#">Email Ministry</a><span>Clef &amp; Melody Music Institute</span><a href="#testimonials">Musician Reviews &amp; Feedback</a></div></div><div><h3>MINISTRY NEWSLETTER</h3><p style="margin:0;color:var(--muted);font-size:10px">Get updates about new free styles, gospel packs, and keyboard tips.</p><form class="newsletter" id="newsletter"><input type="email" required placeholder="Email address" aria-label="Email address"><button type="submit">Subscribe</button></form><small style="color:#777b78;font-size:8px">No spam. Unsubscribe anytime.</small></div></div><div class="footer-bottom"><span>© <span id="year"></span> <span data-text="brand">David's Music Ministry</span>. Dedicated for church worship.</span><span>For gospel musicians across the globe</span></div></div></footer>
-  <div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderTitle"><div class="dialog"><div class="dialog-head"><h2 id="orderTitle">Premium pack order</h2><button class="close" id="closeOrder" aria-label="Close dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="orderForm"><div class="order-content"><div class="order-layout"><div class="order-form"><div class="field wide"><label>Selected packs</label><div class="order-pack-summary" id="orderPackSummary" aria-live="polite"><p class="cart-empty">No packs selected.</p></div></div><div class="field"><label for="orderName">Name</label><input id="orderName" name="name" autocomplete="name" required placeholder="Your name"></div><div class="field"><label for="orderPhone">WhatsApp number</label><input id="orderPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[+0-9 ()-]{8,18}" title="Enter a valid phone number, including country code if needed" required placeholder="+91 90436 22386"></div><div class="field wide"><label for="keyboardModel">Yamaha keyboard model</label><select id="keyboardModel" name="model" required><option value="" selected disabled>Select your Yamaha model</option><optgroup label="Genos and Tyros"><option>Genos2</option><option>Genos</option><option>Tyros5</option><option>Tyros4</option><option>Tyros3</option><option>Tyros2</option><option>Tyros</option></optgroup><optgroup label="PSR-SX series"><option>PSR-SX920</option><option>PSR-SX900</option><option>PSR-SX720</option><option>PSR-SX700</option><option>PSR-SX600</option><option>PSR-SX520</option><option>PSR-SX500</option></optgroup><optgroup label="PSR-S series"><option>PSR-S975</option><option>PSR-S970</option><option>PSR-S950</option><option>PSR-S910</option><option>PSR-S900</option><option>PSR-S775</option><option>PSR-S770</option><option>PSR-S750</option><option>PSR-S710</option><option>PSR-S700</option><option>PSR-S670</option><option>PSR-S650</option><option>PSR-S550</option><option>PSR-S500</option><option>PSR-S450</option><option>PSR-S350</option><option>PSR-S300</option><option>Other Yamaha model</option></optgroup></select></div><div class="field wide"><label for="orderNote">Note (optional)</label><textarea id="orderNote" name="note" placeholder="Any details for Karthick David"></textarea></div><div class="field wide"><label>Next steps</label><small class="instrument-help">Pay the total using the QR code. After payment, continue to WhatsApp and attach your payment screenshot and Yamaha Instrument Info file (.n27). Karthick David will follow up with the remaining details.</small></div><div class="field wide"><label class="paid-confirm"><input id="paymentConfirmed" name="paymentConfirmed" type="checkbox" value="yes" required><span>I have completed payment for the total shown.</span></label></div></div><aside class="payment"><div id="paymentQrCode" class="payment-code" aria-label="UPI payment QR code"><img data-image="paymentQr" src="assets/payment-qr.jpeg" alt="UPI payment QR code"></div><strong>Order total</strong><span class="payment-total" id="paymentAmount" aria-live="polite">Add packs to see total</span><small>Scan to pay this amount.</small><div class="payment-support"><strong>Have a question?</strong><span>Contact Karthick David on WhatsApp</span><a data-link="directContact" href="#" target="_blank" rel="noopener">+91 90436 22386</a></div></aside></div><div class="order-foot"><p>WhatsApp opens with your order details. In that chat, attach your payment screenshot and Yamaha Instrument Info file (.n27).</p><button class="button" type="submit">I have paid · Continue to WhatsApp <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></form></div></div>
-  <div class="toast" id="toast" role="status"></div>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" referrerpolicy="no-referrer"></script>
-  <script>
-    // Replace example content and # links here to personalize the resource directory.
-    const SITE_CONFIG = {
-      brand: "David's Music Ministry",
-      profilePhoto: "assets/david-ministry-banner.png",
-      whatsappQr: "assets/whatsapp-contact-qr.jpeg",
-      paymentQr: "assets/payment-qr.jpeg",
-      paymentNote: "UPI ID: karthick14meest-1@okhdfcbank",
-      paymentUpiId: "karthick14meest-1@okhdfcbank",
-      paymentPayee: "Karthick David",
-      communityLink: "https://chat.whatsapp.com/JykhVpKqgqQCKOQRglBiGN",
-      directContact: "https://wa.me/919043622386",
-      email: "contact@davidsmusicministry.org",
-      passwordVideo: "https://www.youtube.com/",
-      feedback: "https://wa.me/919043622386?text=Praise%20the%20Lord%20Brother%20David!%20I%20would%20like%20to%20share%20my%20testimony%20about%20your%20keyboard%20styles.",
-      socials: { youtube: "https://youtube.com/", facebook: "https://www.facebook.com/karthickdavidmusician", instagram: "https://www.instagram.com/karthickdavidmusician/?hl=en" },
-      packName: "Davids Premium Packs",
-      categories: [
-        { title: "Yamaha Collections - Plug & Play", badge: "Free Plug & Play", description: "Free collections of styles, voices, multipads, and registration memory.", supported: "For Yamaha Genos, PSR-SX, PSR-S & Tyros", tags: ["Styles (.sty)", "Voices (.vce)", "Multipads (.pad)", "Registrations (.rgt)"], count: 14, items: [{name:"Plug & Play Worship Collection",type:"Styles and registrations",url:"#"},{name:"Yamaha Voice Collection",type:"Voices (.vce)",url:"#"}] },
-        { title: "Davids Audio Style", badge: "35+ Audio Styles", description: "High-quality styles for gospel songs with studio drum-loop sync.", supported: "Live Nashville / Chennai drum loops & audio sync", compatibleModels: "SX920, SX900, S975, S970, S950, Genos 1, Genos", modelGroups: ["yamaha-sx", "yamaha-s", "yamaha-genos"], tags: ["Audio Styles (.aus)", "Live drum groove tracking", "140 BPM praise"], count: 35, items: [{name:"Santhosama Irungal DMM140",type:"Audio Style (.aus) · 140 BPM",url:"#"},{name:"Gospel Audio Style Collection",type:"Audio Styles (.aus)",url:"#"}] },
-        { title: "Davids Normal Styles", badge: "22 Normal Styles", description: "Arranger keyboard styles designed for gospel songs with variations and fill-ins.", supported: "4 variations, 3 intros, 3 endings & fill-ins", compatibleModels: "SX920, SX900, S975, S970, S950, Genos 1, Genos, SX720+, SX720, SX700, S775, S770, SX620, SX600, S670", modelGroups: ["yamaha-sx", "yamaha-s", "yamaha-genos"], tags: ["Gospel fast praise", "Worship hymns", "Processionals", "Ballads (.sty)"], count: 21, items: [{name:"Piano Styles",type:"Normal style (.sty) · 72 BPM",url:"#"},{name:"Special Style Collection 5/8, 7/8, Freeplay",type:"Normal style (.sty) · 84 BPM",url:"#"}] },
-        { title: "Davids I & E Series Styles, Voices & Data", badge: "23 I & E Resources", description: "I & E series styles specially voiced for Indian gospel worship songs.", supported: "PSR-I510, I500, I610, E583, E483 & E473", compatibleModels: "I610, I510, I500, I455, I400, I300; E583, E483, E383, E573, E473, E373, etc.", modelGroups: ["yamaha-ie"], tags: ["Lightweight Indian styles", "Native Indian percussion", "User data (.usr)"], count: 23, items: [{name:"Indian Gospel Style Collection",type:"Styles (.sty)",url:"#"},{name:"I & E Keyboard User Data",type:"User data (.usr)",url:"#"}] },
-        { title: "Davids Premium Packs", badge: "Expansion packs (.cpf)", description: "Indian and Western drum loops, gospel styles, multipads, tones, and expansion packs for worship keyboards.", supported: "Yamaha .cpf packs are prepared for your keyboard hardware ID (.n27)", tags: ["Indian & Western loops", "Gospel styles", "Multipads", "Tones", "Expansion packs"], count: 3, items: [] },
-        { title: "Casio Resources", badge: "715 Styles + Cloud Bucket", description: "Casio styles, voices, and data including the 715 Styles Mega Pack.", supported: "CT-X9000IN, CT-X8000IN & MZ-X500", tags: ["715 styles pack", "AC7 rhythms", "ZTN tones", "All-data backups (.all)"], count: 4, items: [{name:"Casio 715 Styles Mega Pack",type:"Styles (.ac7)",url:"#"},{name:"Casio All-Data Backup",type:"Backup (.all)",url:"#"}] },
-        { title: "Korg Resources", badge: "Korg Cloud Bucket", description: "Korg packs, styles, voices, and data for Pa series arrangers.", supported: "Pa1000, Pa700, Pa600, Pa50 & Pa80", tags: [".SET collections", "PCG tones", "Indian gospel styles", "Global data"], count: 4, items: [{name:"Korg Pa Gospel SET Collection",type:".SET collection",url:"#"},{name:"Korg Indian Gospel Styles",type:"Styles and global data",url:"#"}] }
-      ],
-      featured: [
-        { title:"Santhosama Irungal DMM140", meta:"Audio Style (.aus) & Normal (.sty) · Yamaha Genos / PSR-SX / S975 · 140 BPM", description:"Watch the demo video for the file password.", video:"https://www.youtube.com/", download:"#", category:"Audio Styles (.aus)" },
-        { title:"New Davids Multipad 2", meta:"Plug and Play preset collections · PSR-SX900 / SX920 / SX700 / S975 / S970", description:"A multipad collection for expressive gospel tones.", video:"https://www.youtube.com/", download:"#", category:"Yamaha Plug & Play" },
-        { title:"Piano Styles", meta:"Normal style (.sty) · Yamaha Genos, S & SX Series", description:"Keyboard style for gospel and worship accompaniment.", video:"https://www.youtube.com/", download:"#", category:"Normal Styles (.sty)" },
-        { title:"Special Style Collection 5/8, 7/8, Freeplay", meta:"Normal style (.sty) · Yamaha S & SX Series · 84 BPM", description:"Unusual meters and freeplay patterns for worship sets.", video:"https://www.youtube.com/", download:"#", category:"Normal Styles (.sty)" }
-      ],
-      reviews: [
-        { category:"Audio Styles", quote:"good job <3 really appreciate your work", author:"@Djbern365", videoTitle:"Eliyavin Devane", videoId:"0oOTem_9WYo" },
-        { category:"Audio Styles", quote:"Thank u brother for this free style", author:"@Liftupwithalbin", videoTitle:"Neer Enna Marakala", videoId:"73bNwWFn-VU" },
-        { category:"Keyboard Styles", quote:"Very nice bro god bless you thank you so much", author:"@tamilchristianworshipsongs1", videoTitle:"Ebinesare Aarathanai · Extra Styles", videoId:"Q1o0unzmRRw" },
-        { category:"Keyboard Styles", quote:"Amazing brother 🎉", author:"@jenifermusics7496", videoTitle:"Ebinesare Aarathanai · Extra Styles", videoId:"Q1o0unzmRRw" },
-        { category:"Keyboard Styles", quote:"Very nice ❤", author:"@princeselvin9876", videoTitle:"Ummai Thaan Nenaikirean", videoId:"oV7mrEC3bPE" },
-        { category:"Keyboard Styles", quote:"Wooww super anna 🎉", author:"@ShyamShyam-e2b", videoTitle:"Ummai Thaan Nenaikirean", videoId:"oV7mrEC3bPE" },
-        { category:"Keyboard Styles", quote:"Wonderful na ❤", author:"@josvakeys", videoTitle:"Arathika Aarathika Analum", videoId:"90u0xSr9lDw" },
-        { category:"Keyboard Styles", quote:"Woow super anna thankyou anna 🎉🎉🎉", author:"@ShyamShyam-e2b", videoTitle:"Aarthika Aarthika Analum", videoId:"EMQTcOl8P5s" },
-        { category:"Keyboard Styles", quote:"Thankyou so much anna ❤ 🎉🎉🎉", author:"@ShyamShyam-e2b", videoTitle:"Ebinesare Aarathanai · Normal Style", videoId:"zqTSKRVGFMA" },
-        { category:"Keyboard Styles", quote:"Very nice bro ❤", author:"@Naturelover7-d3g", videoTitle:"Ebinesare Aarathanai · Normal Style", videoId:"zqTSKRVGFMA" },
-        { category:"Keyboard Styles", quote:"Thank you sir!! ❤", author:"@samuelnelsonn1177", videoTitle:"How to Load Styles in I610 I510 E583 E483", videoId:"JfzEfP7ltqc" }
-      ]
-    };
-    const icons={music:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/></svg>',play:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 6 10 6-10 6V6Z"/></svg>'};
-    const text=(selector,value)=>document.querySelectorAll(selector).forEach(el=>el.textContent=value);
-    text('[data-text="brand"]',SITE_CONFIG.brand);text('[data-text="packName"]',SITE_CONFIG.packName);text('[data-text="paymentNote"]',SITE_CONFIG.paymentNote);document.querySelector('#year').textContent=new Date().getFullYear();
-    for(const key of ['profilePhoto','whatsappQr','paymentQr'])document.querySelector(`[data-image="${key}"]`).src=SITE_CONFIG[key];
-    document.querySelector('[data-link="community"]').href=SITE_CONFIG.communityLink;document.querySelector('[data-link="passwordVideo"]').href=SITE_CONFIG.passwordVideo;document.querySelector('[data-link="feedback"]').href=SITE_CONFIG.feedback;document.querySelectorAll('[data-link="directContact"]').forEach(link=>link.href=SITE_CONFIG.directContact);document.querySelector('[data-link="email"]').href=`mailto:${SITE_CONFIG.email}`;
-    document.querySelectorAll('[data-social]').forEach(link=>link.href=SITE_CONFIG.socials[link.dataset.social]||'#');
-    const directory=document.querySelector('#directory');
-    const formatNames=['Audio styles','Yamaha styles (.sty)','Multipads (.pad)','Voices and tones','Registrations (.rgt)','Keyboard data (.usr)','Yamaha expansion packs (.cpf)','Casio rhythms (.ac7)','Korg resources','Other / unspecified'];
-    const modelOptions=[['yamaha-genos','Yamaha Genos'],['yamaha-tyros','Yamaha Tyros'],['yamaha-sx','Yamaha PSR-SX series'],['yamaha-s','Yamaha PSR-S series'],['yamaha-ie','Yamaha I & E series'],['casio-ctx','Casio CT-X series'],['casio-mzx','Casio MZ-X series'],['korg-pa','Korg Pa series'],['yamaha-cpf','Yamaha .cpf (model-specific)'],['model-unlisted','Model not listed']];
-    function detectFormat(category,name,type=''){
-      const value=`${category} ${name} ${type}`.toLowerCase();
-      if(/\.cpf|expansion pack/.test(value))return 'Yamaha expansion packs (.cpf)';
-      if(/audio style|audio sync|drum loop/.test(value))return 'Audio styles';
-      if(/multipad|multi.?pad|\.pad/.test(value))return 'Multipads (.pad)';
-      if(/voice|tone|drawbar|hammond/.test(value))return 'Voices and tones';
-      if(/registration|\.rgt/.test(value))return 'Registrations (.rgt)';
-      if(/user data|keyboard data|backup|\.usr|\.all/.test(value))return 'Keyboard data (.usr)';
-      if(/casio|\.ac7|rhythm/.test(value))return 'Casio rhythms (.ac7)';
-      if(/korg|\.set|\bpcg\b/.test(value))return 'Korg resources';
-      if(/style|yamaha|\.sty|freeplay|gospel song/.test(value))return 'Yamaha styles (.sty)';
-      return 'Other / unspecified';
-    }
-    function detectModels(category,supported,name=''){
-      const value=`${category} ${supported} ${name}`.toLowerCase(),models=[];
-      if(/\bgenos\b/.test(value))models.push('yamaha-genos');
-      if(/\btyros\b/.test(value))models.push('yamaha-tyros');
-      if(/\bpsr[- ]?sx\b|\bsx\d{3,4}\b|\bsx series\b|\bsx keyboards\b/.test(value))models.push('yamaha-sx');
-      if(/\bpsr[- ]?s\b|\bs\d{3,4}\b|\bs series\b|\bs\s*&\s*sx/.test(value))models.push('yamaha-s');
-      if(/\bi\s*&\s*e\b|\bi\d{3}\b|\be\d{3}\b|psr[- ]?[ie]\d+/.test(value))models.push('yamaha-ie');
-      if(/ct[- ]?x|ctx\d/.test(value))models.push('casio-ctx');
-      if(/mz[- ]?x|mzx\d/.test(value))models.push('casio-mzx');
-      if(/\bpa\s*\d{2,4}\b/.test(value)||/pa series|korg pa/.test(value))models.push('korg-pa');
-      if(/davids premium packs|\.cpf|hardware id/.test(value))models.push('yamaha-cpf');
-      return [...new Set(models.length?models:['model-unlisted'])];
-    }
-    function decorateCatalogRows(card){
-      const title=card.querySelector('.directory-top h3')?.textContent||'',supported=card.querySelector('.directory-content>small')?.textContent||'';
-      const category=SITE_CONFIG.categories.find(item=>item.title===title),compatibleModels=category?.compatibleModels;
-      card.querySelectorAll('.catalog-item,.premium-product').forEach(row=>{
-        const name=row.querySelector('strong,h4')?.textContent||'',type=row.querySelector('.product-format,small')?.textContent||'';
-        row.dataset.name=name.toLowerCase();row.dataset.format=row.dataset.format||detectFormat(title,name,type);
-        row.dataset.models=row.dataset.models||(category?.modelGroups?.join('|')||detectModels(title,supported,name).join('|'));
-        row.dataset.search=`${name} ${type} ${title} ${supported} ${row.dataset.format}`.toLowerCase();
-        if(compatibleModels&&row.classList.contains('playlist-item')){
-          row.querySelector('small').textContent=`${row.dataset.format} · Compatible models: ${compatibleModels}`;
-        }else if(row.classList.contains('playlist-item')){
-          const modelLabels=row.dataset.models.split('|').map(id=>modelOptions.find(option=>option[0]===id)?.[1]||'').filter(Boolean).join(', ');
-          row.querySelector('small').textContent=`${row.dataset.format} · ${modelLabels}`;
-        }
-      });
-    }
-    function refreshFilterOptions(){
-      document.querySelectorAll('#formatFilter,#modelFilter').forEach(select=>{
-        const previous=select.value;
-        const options=select.id==='formatFilter'?formatNames.map(value=>[value,value]):modelOptions;
-        select.replaceChildren(new Option(select.id==='formatFilter'?'All formats':'All models','all'));
-        for(const [value,label] of options)select.add(new Option(label,value));
-        if([...select.options].some(option=>option.value===previous))select.value=previous;
-      });
-    }
-    directory.innerHTML=SITE_CONFIG.categories.map((item,index)=>`<article class="directory-card" data-search="${(item.title+' '+item.badge+' '+item.description+' '+item.tags.join(' ')).toLowerCase()}"><div class="row-number">${String(index+1).padStart(2,'0')}</div><div class="directory-content"><div class="directory-top"><h3>${item.title}</h3><span class="badge ${index===4?'gold':''}">${item.badge}</span></div><p>${item.description}</p><small>${item.supported}</small><div class="chips">${item.tags.map(tag=>`<span class="chip">${tag}</span>`).join('')}</div></div><div class="directory-side"><div class="file-count"><strong>${item.count}</strong>${index===4?'Packs':'Files ready'}</div><button class="button secondary view-data" type="button">View data</button></div><div class="catalog"><div class="catalog-list">${item.items.map(file=>`<div class="catalog-item"><span><strong>${file.name}</strong><small>${file.type}</small></span><a href="${file.url}" ${file.url==='#'?'data-empty-link':''}>${file.url==='#'?'Add link':'Download'} ↗</a></div>`).join('')}</div></div></article>`).join('');
-    directory.querySelectorAll('.directory-card').forEach(decorateCatalogRows);
-    refreshFilterOptions();
-    window.decorateCatalogRows=decorateCatalogRows;window.refreshFilterOptions=refreshFilterOptions;
-    directory.addEventListener('click',event=>{if(event.target.closest('[data-empty-link]')){event.preventDefault();toast('Add the real file URL in SITE_CONFIG to enable this download.');return;}const btn=event.target.closest('.view-data');if(!btn)return;const card=btn.closest('.directory-card');delete card.dataset.filterExpanded;card.classList.toggle('expanded');btn.textContent=card.classList.contains('expanded')?'Hide data':'View data';});
-    document.querySelector('#featuredGrid').innerHTML=SITE_CONFIG.featured.map(item=>`<article class="featured-card" data-search="${(item.title+' '+item.meta+' '+item.category).toLowerCase()}" data-format="${detectFormat(item.category,item.title,item.meta)}" data-models="${detectModels(item.category,item.meta,item.title).join('|')}"><span class="cover">${icons.music}</span><div class="featured-info"><h3>${item.title}</h3><div class="featured-meta">${item.meta}</div><p>${item.description}</p><div class="card-actions"><a class="mini-btn" href="${item.video}" target="_blank" rel="noopener">${icons.play} Watch video</a><a class="mini-btn" href="${item.download}" ${item.download==='#'?'data-empty-link':''}>${icons.download} Download</a></div></div></article>`).join('');
-    const filters=['All Reviews',...new Set(SITE_CONFIG.reviews.map(item=>item.category))];document.querySelector('#reviewFilters').innerHTML=filters.map((name,index)=>`<button type="button" class="filter${index===0?' active':''}" data-filter="${name}">${name}</button>`).join('');
-    const reviewsTrack=document.querySelector('#reviews'),reviewPosition=document.querySelector('#reviewPosition'),reviewsPrev=document.querySelector('#reviewsPrev'),reviewsNext=document.querySelector('#reviewsNext');let activeReviewCount=0;
-    const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-    function updateReviewControls(){const max=Math.max(0,reviewsTrack.scrollWidth-reviewsTrack.clientWidth),atEnd=max-reviewsTrack.scrollLeft<4,atStart=reviewsTrack.scrollLeft<4;reviewsPrev.disabled=atStart;reviewsNext.disabled=atEnd;reviewPosition.textContent=`${activeReviewCount} ${activeReviewCount===1?'comment':'comments'}`;}
-    function renderReviews(category='All Reviews'){const items=SITE_CONFIG.reviews.filter(item=>category==='All Reviews'||item.category===category);activeReviewCount=items.length;reviewsTrack.innerHTML=items.map(item=>`<article class="review"><div class="featured-meta">${escapeHTML(item.category)} · YouTube comment</div><blockquote>“${escapeHTML(item.quote)}”</blockquote><div class="review-foot"><span class="review-author"><strong>${escapeHTML(item.author)}</strong><small>Viewer comment</small><span class="review-context">On ${escapeHTML(item.videoTitle)}</span><a class="review-source" href="https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}" target="_blank" rel="noopener">Watch source video ↗</a></span></div></article>`).join('');requestAnimationFrame(()=>{reviewsTrack.scrollLeft=0;updateReviewControls()});}
-    renderReviews();reviewsTrack.addEventListener('scroll',updateReviewControls,{passive:true});window.addEventListener('resize',updateReviewControls);reviewsPrev.addEventListener('click',()=>reviewsTrack.scrollBy({left:-(reviewsTrack.clientWidth+11),behavior:'smooth'}));reviewsNext.addEventListener('click',()=>reviewsTrack.scrollBy({left:reviewsTrack.clientWidth+11,behavior:'smooth'}));document.querySelector('#reviewFilters').addEventListener('click',event=>{const button=event.target.closest('[data-filter]');if(!button)return;document.querySelectorAll('#reviewFilters .filter').forEach(item=>item.classList.toggle('active',item===button));renderReviews(button.dataset.filter);});
-    document.querySelector('#footerCategories').innerHTML=SITE_CONFIG.categories.map(item=>`<a href="#resources">${item.title}</a>`).join('');
-    const searchInput=document.querySelector('#searchInput'),nameFilter=document.querySelector('#resourceNameFilter'),formatFilter=document.querySelector('#formatFilter'),modelFilter=document.querySelector('#modelFilter'),collectionFilter=document.querySelector('#collectionFilter'),resourceCount=document.querySelector('#resourceCount');
-    directory.querySelectorAll('.directory-card').forEach(card=>{const title=card.querySelector('.directory-top h3').textContent;const option=document.createElement('option');option.value=title;option.textContent=title;collectionFilter.append(option)});
-    function filterResources(){
-      const query=nameFilter.value.trim().toLowerCase(),selected=collectionFilter.value,format=formatFilter.value,model=modelFilter.value;
-      let visible=0,itemCount=0;const itemFiltering=Boolean(query||format!=='all'||model!=='all');
-      directory.querySelectorAll('.directory-card').forEach(card=>{
-        const title=card.querySelector('.directory-top h3').textContent,collectionMatches=selected==='all'||title===selected;
-        const rows=[...card.querySelectorAll('.catalog-item,.premium-product')];let matchedRows=0;
-        rows.forEach(row=>{
-          const matchesName=!query||row.dataset.search.includes(query),matchesFormat=format==='all'||row.dataset.format===format;
-          const models=(row.dataset.models||'model-unlisted').split('|'),matchesModel=model==='all'||models.includes(model);
-          row.hidden=!(matchesName&&matchesFormat&&matchesModel);if(!row.hidden)matchedRows++;
-        });
-        const categoryNameMatches=!query||card.dataset.search.includes(query);
-        const hasItemMatch=matchedRows>0;
-        const matches=collectionMatches&&(itemFiltering?(hasItemMatch||(!rows.length&&categoryNameMatches)):true);
-        card.hidden=!matches;if(matches){visible++;itemCount+=hasItemMatch?matchedRows:0;}
-        if(itemFiltering&&matches&&hasItemMatch&&!card.classList.contains('expanded')){card.classList.add('expanded');card.dataset.filterExpanded='true';card.querySelector('.view-data').textContent='Hide data';}
-        if(!itemFiltering&&card.dataset.filterExpanded){card.classList.remove('expanded');delete card.dataset.filterExpanded;card.querySelector('.view-data').textContent='View data';}
-      });
-      document.querySelectorAll('#featuredGrid .featured-card').forEach(card=>{
-        const models=card.dataset.models.split('|');
-        card.hidden=Boolean(query)&&!card.dataset.search.includes(query)||format!=='all'&&card.dataset.format!==format||model!=='all'&&!models.includes(model);
-      });
-      resourceCount.textContent=itemFiltering?`${visible} collection${visible===1?'':'s'} · ${itemCount} matching item${itemCount===1?'':'s'}`:`${visible} collection${visible===1?'':'s'}`;
-    }
-    window.filterResources=filterResources;
-    searchInput.addEventListener('input',()=>{nameFilter.value=searchInput.value;filterResources()});nameFilter.addEventListener('input',()=>{searchInput.value=nameFilter.value;filterResources()});
-    collectionFilter.addEventListener('change',filterResources);formatFilter.addEventListener('change',filterResources);modelFilter.addEventListener('change',filterResources);
-    document.querySelector('#clearResourceFilters').addEventListener('click',()=>{searchInput.value='';nameFilter.value='';formatFilter.value='all';modelFilter.value='all';collectionFilter.value='all';filterResources()});filterResources();
-    document.querySelector('#themeToggle').addEventListener('click',()=>{const light=document.body.classList.toggle('light');document.querySelector('#themeLabel').textContent=light?'Dark':'Light';document.querySelector('#themeIcon').innerHTML=light?'<path d="M20.8 13A8.5 8.5 0 0 1 11 3.2 8.7 8.7 0 1 0 20.8 13Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"';});
-    const menuButton=document.querySelector('#menuButton'),mobileMenu=document.querySelector('#mobileMenu');menuButton.setAttribute('aria-expanded','false');menuButton.addEventListener('click',()=>{const open=mobileMenu.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open))});mobileMenu.addEventListener('click',event=>{if(event.target.closest('a')){mobileMenu.classList.remove('open');menuButton.setAttribute('aria-expanded','false')}});document.addEventListener('click',event=>{if(!event.target.closest('#mobileMenu')&&!event.target.closest('#menuButton')){mobileMenu.classList.remove('open');menuButton.setAttribute('aria-expanded','false')}});
-    const modal=document.querySelector('#orderModal');function openModal(){modal.classList.add('open');document.body.style.overflow='hidden'}function closeModal(){modal.classList.remove('open');document.body.style.overflow=''}document.querySelector('#openOrder').addEventListener('click',openModal);document.querySelector('#cartButton').addEventListener('click',openModal);document.querySelector('#closeOrder').addEventListener('click',closeModal);modal.addEventListener('click',event=>{if(event.target===modal)closeModal()});document.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal()});
-    const wa=(message='')=>`${SITE_CONFIG.directContact}?text=${encodeURIComponent(message)}`;document.querySelector('#customRequest').addEventListener('click',()=>window.open(wa('Hello Brother David, I would like to request a custom style.'),'_blank','noopener'));
-    document.querySelector('#orderForm').addEventListener('submit',event=>{event.preventDefault();if(!cartItems.size){toast('Add a premium pack before checkout.');return}if(!event.currentTarget.reportValidity())return;const data=new FormData(event.currentTarget);const selected=[...cartItems].map(index=>premiumProducts[index]);const total=selected.reduce((sum,product)=>sum+product.price,0);const packLines=selected.map(product=>product.name+' — ₹'+product.price.toLocaleString('en-IN')).join('\n');const message=['Hello Karthick David, I would like to order from '+SITE_CONFIG.packName+'.','Selected packs:\n'+packLines,'Order total: ₹'+total.toLocaleString('en-IN'),'Name: '+data.get('name'),'WhatsApp number: '+data.get('phone'),'Yamaha keyboard model: '+data.get('model'),'Payment status: I confirm that I have paid ₹'+total.toLocaleString('en-IN')+'. Please verify before delivery.','I will attach my payment screenshot and Yamaha Instrument Info file (.n27) in this WhatsApp chat. Please follow up with the remaining details.',data.get('note')?'Note: '+data.get('note'):''].filter(Boolean).join('\n');window.open(wa(message),'_blank','noopener');closeModal()});
-    document.querySelector('#newsletter').addEventListener('submit',event=>{event.preventDefault();toast('Thanks for your interest. Newsletter signup will be connected soon.');event.currentTarget.reset()});
-    document.addEventListener('click',event=>{const link=event.target.closest('[data-empty-link]');if(!link)return;event.preventDefault();toast(link.closest('.playlist-item')?'Add the Google Drive link for this title in assets/youtube-playlists.json.':'Add the real file URL in SITE_CONFIG to enable this download.')});
-    const toastEl=document.querySelector('#toast');let toastTimer;function toast(message){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),3000)}
-  </script>
-  <script>
-    const profileBadge=document.querySelector('.credential-icon');
-    if(profileBadge)profileBadge.innerHTML='<img src="assets/david-profile.jpeg" alt="Karthick David">';
-    const directDriveDownload=value=>{
-      if(!value||value==='#')return '#';
-      try{
-        const url=new URL(value,location.href);
-        if(url.hostname!=='drive.google.com')return value;
-        const id=url.pathname.match(/\/file\/d\/([^/]+)/)?.[1]||url.searchParams.get('id');
-        return id?`https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`:value;
-      }catch{return value}
-    };
-    document.querySelectorAll('#directory .catalog-item a, #featuredGrid .card-actions a:last-child').forEach(link=>{
-      const url=directDriveDownload(link.getAttribute('href')||'#');
-      link.href=url;
-      if(url==='#')link.dataset.emptyLink='';else delete link.dataset.emptyLink;
-    });
-    fetch('assets/youtube-playlists.json?v=7',{cache:'no-store'}).then(response=>response.json()).then(playlists=>{
-      const escapeHtml=value=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-      for(const playlist of playlists){
-        const card=[...document.querySelectorAll('.directory-card')].find(item=>item.querySelector('.directory-top h3')?.textContent===playlist.category);
-        if(!card)continue;
-        card.querySelector('.directory-top .badge').textContent=`${playlist.videos.length} demo video${playlist.videos.length===1?'':'s'}`;
-        card.querySelector('.file-count').innerHTML=`<strong>${playlist.videos.length}</strong>${playlist.videos.length===1?'Video':'Videos'}`;
-        card.dataset.search+=(" "+playlist.videos.map(video=>video.title).join(" ")).toLowerCase();
-        card.querySelector('.catalog').innerHTML=`<div class="catalog-list playlist-items">${playlist.videos.map(video=>{
-          const hasDownload=Boolean(video.downloadUrl&&video.downloadUrl!=='#');
-          const action=hasDownload?'Download':'Add link';
-          return `<div class="catalog-item playlist-item"><a class="playlist-thumbnail" href="https://www.youtube.com/watch?v=${video.videoId}&amp;list=${playlist.playlistId}" target="_blank" rel="noopener" aria-label="Watch YouTube demo: ${escapeHtml(video.title)}"><img src="https://img.youtube.com/vi/${video.videoId}/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="playlist-thumbnail-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></a><span class="playlist-name"><strong>${escapeHtml(video.title)}</strong><small>YouTube playlist video</small></span><span class="playlist-actions"><a class="mini-btn" href="#" ${hasDownload?'':'data-empty-link'} aria-label="${action} Google Drive link for ${escapeHtml(video.title)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/></svg>${action}</a></span></div>`;
-        }).join('')}</div>`;
-        window.decorateCatalogRows(card);
-      }
-      for(const playlist of playlists){
-        const card=[...document.querySelectorAll('.directory-card')].find(item=>item.querySelector('.directory-top h3')?.textContent===playlist.category);
-        if(!card)continue;
-        card.querySelectorAll('.playlist-actions a:last-child').forEach((link,index)=>{
-          const url=directDriveDownload(playlist.videos[index].downloadUrl||'#');
-          link.href=url;
-          if(url==='#')link.dataset.emptyLink='';else delete link.dataset.emptyLink;
-        });
-      }
-      window.refreshFilterOptions();window.filterResources();
-    }).catch(error=>console.error('Could not load YouTube playlist headings.',error));
-  </script>
-  <script>
-    const premiumProducts=[
-      {name:'Davids Indian Real Loop 1',demo:'https://youtu.be/uUdAjN0uSP8',videoId:'uUdAjN0uSP8',price:600},
-      {name:'Davids Indian Real Loop 2',demo:'https://youtu.be/cb9obsE_SAI',videoId:'cb9obsE_SAI',price:600},
-      {name:'Davids Indian Real Loop 3',demo:'https://youtu.be/duM2CLYiKaA',videoId:'duM2CLYiKaA',price:500},
-      {name:'Davids Indian HQ Tone',demo:'https://youtu.be/uwcuOOlIiuI',videoId:'uwcuOOlIiuI',price:600}
-    ];
-    const paymentQrFallback=document.querySelector('[data-image="paymentQr"]');
-    const premiumCard=[...document.querySelectorAll('.directory-card')].find(card=>card.querySelector('.directory-top h3')?.textContent==='Davids Premium Packs');
-    const shop=document.createElement('div');
-    shop.className='premium-shop';
-    shop.innerHTML='<div class="shop-head"><div><div class="section-kicker">Premium shop</div><h3>Choose your packs</h3></div><p>Add the packs you need, then review each item in your cart.</p></div><div class="premium-products"></div><section class="cart-area" aria-label="Shopping cart"><h4>Your cart</h4><div class="cart-items" id="shopCartItems" aria-live="polite"><p class="cart-empty">Your cart is empty.</p></div><div class="cart-total"><span class="cart-summary-text" aria-live="polite">0 packs selected</span><strong class="cart-total-value">₹0</strong><button class="button checkout-button" type="button" disabled>Checkout</button></div></section>';
-    premiumCard.querySelector('.catalog').replaceChildren(shop);
-    const productGrid=shop.querySelector('.premium-products'),cartRows=shop.querySelector('#shopCartItems'),cartButton=document.querySelector('#cartButton'),checkoutButton=shop.querySelector('.checkout-button'),cartCount=document.createElement('span'),cartItems=new Set();
-    cartCount.className='cart-badge';cartCount.id='cartCount';cartCount.setAttribute('aria-live','polite');cartCount.hidden=true;cartButton.style.position='relative';cartButton.append(cartCount);
-    productGrid.innerHTML=premiumProducts.map((product,index)=>`<article class="premium-product" data-format="Yamaha expansion packs (.cpf)" data-models="yamaha-cpf"><a class="premium-thumbnail" href="${product.demo}" target="_blank" rel="noopener" aria-label="Watch ${product.name} YouTube demo"><img src="https://img.youtube.com/vi/${product.videoId}/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="premium-thumbnail-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></a><h4>${product.name}</h4><small class="product-format">Premium instrument pack</small><p class="product-price">₹${product.price.toLocaleString('en-IN')} <span>each</span></p><div class="card-actions"><a class="mini-btn" href="${product.demo}" target="_blank" rel="noopener" aria-label="Watch demo for ${product.name}"><span aria-hidden="true">▶</span> Demo</a><button class="mini-btn product-cart" type="button" data-product="${index}" aria-pressed="false">Add to cart</button></div></article>`).join('');
-    window.decorateCatalogRows(premiumCard);window.refreshFilterOptions();window.filterResources();
-    function renderRows(container,indices,removable=false){
-      container.replaceChildren();
-      if(!indices.length){const empty=document.createElement('p');empty.className='cart-empty';empty.textContent='No packs selected.';container.append(empty);return}
-      for(const index of indices){
-        const product=premiumProducts[index],row=document.createElement('div'),name=document.createElement('span'),price=document.createElement('span');
-        row.className='cart-row';name.className='cart-row-name';name.textContent=product.name;price.className='cart-row-price';price.textContent='₹'+product.price.toLocaleString('en-IN');row.append(name,price);
-        if(removable){const remove=document.createElement('button');remove.type='button';remove.className='cart-row-remove';remove.dataset.removeProduct=String(index);remove.textContent='Remove';remove.setAttribute('aria-label','Remove '+product.name);row.append(remove)}
-        container.append(row);
-      }
-    }
-    window.updatePaymentQr=total=>{
-      const holder=document.querySelector('#paymentQrCode'),amount=document.querySelector('#paymentAmount');
-      amount.textContent=total?'₹'+total.toLocaleString('en-IN'):'Add packs to see total';
-      holder.hidden=total===0;if(!total)return;
-      if(window.QRCode){
-        const paymentParams=new URLSearchParams({pa:SITE_CONFIG.paymentUpiId,pn:SITE_CONFIG.paymentPayee,am:total.toFixed(2),cu:'INR',tn:'Davids Premium Packs'});
-        holder.replaceChildren();
-        try{new QRCode(holder,{text:'upi://pay?'+paymentParams.toString(),width:220,height:220,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
-        catch{holder.append(paymentQrFallback.cloneNode(true))}
-      }else{paymentQrFallback.alt='UPI payment QR code. Enter the displayed order total in your payment app.'}
-    };
-    function syncCart(){
-      const indices=[...cartItems],selected=indices.map(index=>premiumProducts[index]),total=selected.reduce((sum,product)=>sum+product.price,0);
-      cartCount.textContent=String(cartItems.size);cartCount.hidden=cartItems.size===0;
-      cartButton.setAttribute('aria-label',`Premium pack cart, ${cartItems.size} item${cartItems.size===1?'':'s'}`);
-      renderRows(cartRows,indices,true);renderRows(document.querySelector('#orderPackSummary'),indices);
-      const totalRow=document.createElement('div');totalRow.className='order-summary-total';totalRow.innerHTML='<span>Order total</span><strong>₹'+total.toLocaleString('en-IN')+'</strong>';document.querySelector('#orderPackSummary').append(totalRow);
-      shop.querySelector('.cart-summary-text').textContent=`${cartItems.size} pack${cartItems.size===1?'':'s'} selected`;
-      shop.querySelector('.cart-total-value').textContent='₹'+total.toLocaleString('en-IN');
-      checkoutButton.disabled=cartItems.size===0;
-      document.querySelector('#paymentConfirmed').checked=false;
-      window.updatePaymentQr(total);
-      productGrid.querySelectorAll('.product-cart').forEach(button=>{
-        const added=cartItems.has(Number(button.dataset.product));
-        button.setAttribute('aria-pressed',String(added));button.textContent=added?'Remove':'Add to cart';
-      });
-    }
-    productGrid.addEventListener('click',event=>{
-      const button=event.target.closest('.product-cart');if(!button)return;
-      const index=Number(button.dataset.product);cartItems.has(index)?cartItems.delete(index):cartItems.add(index);syncCart();
-    });
-    cartRows.addEventListener('click',event=>{
-      const button=event.target.closest('[data-remove-product]');if(!button)return;
-      cartItems.delete(Number(button.dataset.removeProduct));syncCart();
-    });
-    checkoutButton.addEventListener('click',()=>{syncCart();document.querySelector('#orderModal').classList.add('open');document.body.style.overflow='hidden'});
-    cartButton.addEventListener('click',syncCart);
-    syncCart();
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/auth.js?v=2"></script>
-  <script>
-    const keyboardModelSelect=document.querySelector('#keyboardModel');
-    const modelGroups=[
-      ['Genos',['Genos2','Genos']],
-      ['PSR-SX series',['PSR-SX920','PSR-SX900','PSR-SX720','PSR-SX700','PSR-SX600']],
-      ['PSR-S series',['PSR-S975','PSR-S970','PSR-S775','PSR-S770','PSR-S670']]
-    ];
-    const modelPlaceholder=new Option('Select your Yamaha model','');
-    modelPlaceholder.disabled=true;
-    modelPlaceholder.selected=true;
-    keyboardModelSelect.replaceChildren(modelPlaceholder);
-    modelGroups.forEach(([label,models])=>{
-      const group=document.createElement('optgroup');
-      group.label=label;
-      models.forEach(model=>group.append(new Option(model,model)));
-      keyboardModelSelect.append(group);
-    });
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap nav-shell">
+      <a class="brand" href="#top"><img src="/assets/ministry-mark.webp" alt="" width="46" height="46"><span>David’s Music Ministry</span></a>
+      <button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="navigation">Menu</button>
+      <nav id="navigation" aria-label="Main navigation">
+        <a href="#top">Home</a><a href="#resources">Downloads</a><a href="#music-tools">Music Tools</a><a href="#premium">Premium Packs</a><a href="#support">Customization</a><a href="#contact">Contact</a>
+      </nav>
+      <div class="head-actions"><a class="cart-link" href="#cart">Cart <span id="cartCount" hidden>0</span></a></div>
+    </div>
+  </header>
 
-    const premiumDirectoryCard=[...document.querySelectorAll('.directory-card')]
-      .find(card=>card.querySelector('.directory-top h3')?.textContent==='Davids Premium Packs');
-    if(premiumDirectoryCard)premiumDirectoryCard.id='david-premium-packs';
-    const oldExploreButton=document.querySelector('#openOrder');
-    const exploreButton=oldExploreButton.cloneNode(true);
-    oldExploreButton.replaceWith(exploreButton);
-    exploreButton.addEventListener('click',()=>{
-      document.querySelector('#clearResourceFilters').click();
-      if(!premiumDirectoryCard)return;
-      premiumDirectoryCard.classList.add('expanded');
-      premiumDirectoryCard.querySelector('.view-data').textContent='Hide data';
-      history.replaceState(null,'','#david-premium-packs');
-      window.scrollTo({top:premiumDirectoryCard.getBoundingClientRect().top+window.scrollY-86,behavior:'smooth'});
-    });
-  </script>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <p class="kicker">Gospel keyboard ministry</p>
+          <h1>Keyboard sounds<br class="wide-break"> for <em>worship.</em></h1>
+          <p>Free arranger styles, multipads and tones, plus affordable expansion packs for gospel musicians and church worship teams.</p>
+          <div class="button-row">
+            <a class="button" href="#resources">Browse downloads</a>
+            <a class="button secondary" href="#premium">Explore premium packs</a>
+          </div>
+          <p class="hero-models">Yamaha <span>·</span> Casio <span>·</span> Korg</p>
+        </div>
+        <figure class="hero-portrait">
+          <img src="/assets/david-at-the-keyboard.webp" alt="Karthick David at his Yamaha arranger keyboard" width="720" height="900" fetchpriority="high">
+          <figcaption><strong>Karthick David</strong><span>Music teacher, composer &amp; multi-instrumentalist</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section library-section" id="resources" aria-labelledby="resources-heading">
+      <div class="wrap">
+        <div class="section-header">
+          <div><p class="kicker">Free resources</p><h2 id="resources-heading">Downloads</h2></div>
+          <p>Find styles, voices, multipads and registration files for your keyboard. Check the model before downloading. Some files require a password provided in the demo.</p>
+        </div>
+        <div class="filters">
+          <label for="resourceSearch">Search resources<input id="resourceSearch" type="search" placeholder="Song, style or collection" autocomplete="off"></label>
+          <label for="modelFilter">Keyboard family<select id="modelFilter"><option value="">All keyboard families</option></select></label>
+          <label for="collectionFilter">Collection<select id="collectionFilter"><option value="">All collections</option></select></label>
+          <button class="button secondary" id="clearFilters" type="button">Clear filters</button>
+        </div>
+        <p id="catalogStatus" class="catalog-status" role="status">Loading resource library…</p>
+        <div class="catalog" id="catalog"></div>
+        <noscript><p>Turn on JavaScript to browse the catalog, or watch the demos on <a href="https://www.youtube.com/@karthickdavid288">YouTube</a>.</p></noscript>
+      </div>
+    </section>
+
+    <section class="section player-section" id="music-tools" aria-labelledby="tools-heading">
+      <div class="wrap player-layout">
+        <div><p class="kicker">Music tools</p><h2 id="tools-heading">David’s Audio Style Player</h2><p>Play supported Yamaha .aus files and adjust tempo, EQ and reverb. Sign in to request player access.</p></div>
+        <div class="button-row"><a class="button secondary" href="/software-access.html#web-player">Open player</a><button class="button secondary" type="button" data-install-app>Install Website App</button><p class="form-note" data-install-note hidden></p></div>
+      </div>
+    </section>
+
+    <section class="section premium-section" id="premium" aria-labelledby="premium-heading">
+      <div class="wrap">
+        <div class="section-header">
+          <div><p class="kicker">Yamaha expansion packs</p><h2 id="premium-heading">Premium Packs</h2></div>
+          <p>Gospel styles, live percussion and Indian tones at ministry pricing. Packs are prepared for compatible keyboards using their Instrument Info file (.n27).</p>
+        </div>
+        <div class="pack-grid" id="packGrid"></div>
+        <div class="cart" id="cart">
+          <div><h3>Your cart</h3><ul id="cartItems"></ul><p id="cartEmpty">Choose a pack to get started.</p></div>
+          <div class="cart-checkout"><output id="cartTotal" role="status" aria-label="Cart total">₹0</output><button class="button" id="checkoutButton" type="button" disabled>Review order</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="support" aria-labelledby="support-heading">
+      <div class="wrap support-layout">
+        <div class="support-copy">
+          <p class="kicker">Customization &amp; setup</p>
+          <h2 id="support-heading">Tell us what you need.</h2>
+          <p>Request a custom rhythm, a tone setup, or help installing a pack. Include your exact keyboard model and a song or demo link if you have one.</p>
+          <a class="text-link" href="https://wa.me/qr/2644BYQYOVDDM1" target="_blank" rel="noopener">Open the ministry’s WhatsApp contact</a>
+        </div>
+        <form class="support-form" id="supportForm">
+          <div class="form-grid">
+            <label>Your name<input name="name" autocomplete="name" required maxlength="80"></label>
+            <label>Keyboard model<input name="model" placeholder="e.g. Yamaha PSR-SX900" required maxlength="80"></label>
+          </div>
+          <label>What can we help with?
+            <select name="type" required>
+              <option value="">Select a request</option><option>Custom style or rhythm</option><option>Custom tone or registration</option><option>Pack installation</option><option>Download or compatibility question</option><option>Other</option>
+            </select>
+          </label>
+          <label>Request details<textarea name="details" rows="4" placeholder="Tell us about the song, tempo, style or problem." required maxlength="700"></textarea></label>
+          <button class="button" type="submit">Continue to WhatsApp</button>
+          <p class="form-note">Review and send your message in WhatsApp.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section contact-section" id="contact" aria-labelledby="contact-heading">
+      <div class="wrap contact-layout">
+        <div>
+          <p class="kicker">Contact &amp; community</p><h2 id="contact-heading">Connect with the ministry.</h2>
+          <p>Karthick David is a Trinity-certified music teacher, composer and gospel musician who plays keyboard, piano, drums and flute. Through David’s Music Ministry and Clef &amp; Melody Music Institute, he supports worship musicians, including those serving small churches.</p>
+          <div class="button-row"><a class="button" href="https://wa.me/919043622386" target="_blank" rel="noopener">Message Karthick</a><a class="button secondary" href="https://chat.whatsapp.com/JykhVpKqgqQCKOQRglBiGN" target="_blank" rel="noopener">Join the WhatsApp community</a></div>
+        </div>
+        <div class="contact-card">
+          <h3>Follow David’s Music Ministry</h3>
+          <ul class="social-links" id="socialLinks"></ul>
+          <a class="text-link" href="mailto:davidklstudio@gmail.com">davidklstudio@gmail.com</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section review-section" id="testimonials" aria-labelledby="reviews-heading">
+      <div class="wrap">
+        <div class="section-header"><div><p class="kicker">Community</p><h2 id="reviews-heading">From the musicians</h2></div><a class="text-link" href="https://wa.me/919043622386?text=Praise%20the%20Lord%20Brother%20David!%20I%20would%20like%20to%20share%20my%20testimony%20about%20your%20keyboard%20styles." target="_blank" rel="noopener">Share your testimony</a></div>
+        <div class="review-grid" id="reviewGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-layout">
+      <a class="brand" href="#top"><img src="/assets/ministry-mark.webp" alt="" width="46" height="46"><span>David’s Music Ministry</span></a>
+      <p>“Sing to the LORD a new song.” <span>Psalm 96:1</span></p>
+      <div class="footer-bottom"><a href="/software-privacy.html">Software privacy</a></div>
+    </div>
+  </footer>
+
+  <dialog class="order-dialog" id="orderDialog" aria-labelledby="orderTitle">
+    <div class="dialog-head"><h2 id="orderTitle">Review your order</h2><button class="close" id="closeOrder" type="button" aria-label="Close order">×</button></div>
+    <form id="orderForm">
+      <div class="order-layout">
+        <div class="order-details">
+          <h3>Selected packs</h3><ul id="orderItems"></ul>
+          <div class="form-grid">
+            <label>Name<input name="name" autocomplete="name" required maxlength="80" autofocus></label>
+            <label>WhatsApp number<input name="phone" type="tel" autocomplete="tel" required maxlength="24"></label>
+            <label>Keyboard model<input name="model" placeholder="e.g. Yamaha PSR-SX900" required maxlength="80"></label>
+            <label>City<input name="place" autocomplete="address-level2" maxlength="80"></label>
+            <label class="full-width">Church (optional)<input name="church" maxlength="100"></label>
+          </div>
+          <p class="form-note">After payment, attach the receipt and Yamaha Instrument Info file (.n27) in WhatsApp. Karthick verifies payment before delivering the pack.</p>
+          <label class="checkbox-label"><input name="paid" type="checkbox" required>I have paid the amount shown.</label>
+          <button class="button" type="submit">Continue to WhatsApp</button>
+        </div>
+        <aside class="payment-card">
+          <h3>UPI payment</h3><strong id="orderTotal"></strong>
+          <img src="/assets/payment-qr-current.png" alt="Karthick David’s UPI payment QR code" width="1152" height="1600" loading="lazy">
+          <p>Enter the order total in your UPI app and check that the recipient is Karthick David.</p>
+        </aside>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

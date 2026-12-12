@@ -1,0 +1,6 @@
+project_id = "suzkeuxivqsememebout"
+
+[functions.software-access]
+# Every data request is authenticated by auth.getUser(jwt) in the handler; /health exposes only readiness flags.
+# This also supports projects using newer asymmetric Supabase session signing keys.
+verify_jwt = false

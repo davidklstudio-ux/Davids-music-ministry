@@ -1,0 +1,34 @@
+✔ public health exposes readiness flags without requiring identity (31.2172ms)
+✔ all data endpoints require an authenticated, confirmed Supabase identity (1.5902ms)
+✔ outages are not reported as revoked or expired credentials (0.8898ms)
+✔ CORS rejects unlisted browser origins while native and exact website calls work (0.8982ms)
+✔ localhost CORS is explicit development configuration only (0.7662ms)
+✔ request saves server identity and sends one review notification (6.2481ms)
+✔ notification failure is visible, with throttled retry rather than false sent (0.9533ms)
+✔ missing mail configuration preserves pending request and reports not configured (0.392ms)
+✔ malformed device/name/platform and client privilege fields are rejected (1.2789ms)
+✔ oversized and invalid JSON bodies are rejected before storage (1.115ms)
+✔ status is scoped to account and verified email and returns no license before approval (1.5985ms)
+✔ owner authorization uses configured UID, not email or editable metadata (0.4922ms)
+✔ GET links cannot mutate owner decisions; POST verifies allowed decision fields (1.3833ms)
+✔ owner approval/retry is idempotent; stale approval cannot undo later revocation (1.56ms)
+✔ admin records are bounded, filterable and omit internal notification claims (0.7782ms)
+✔ missing signing configuration never emits an unsigned license (0.6242ms)
+✔ RS256 signatures, fixed claims and one-day expiry verify with the matching public key (36.1257ms)
+✔ migration locks requests, enforces quotas and denies browser table/RPC writes (15.565ms)
+✔ one approval unlocks any new Windows or Android device without another request or email (1.0745ms)
+✔ case-only email changes reuse approval, but a different verified email requires a new decision (0.6136ms)
+✔ another auth account reusing a previously approved email cannot inherit the approval (0.4233ms)
+✔ manual Gmail fallback is a fixed-owner draft with an authenticated review link, never fake delivery (0.4487ms)
+✔ failed automatic notification also returns the manual Gmail draft without reporting sent (0.4857ms)
+✔ configured owner must match both its Supabase UID and the confirmed owner email (0.2235ms)
+✔ server configuration can load the private-key object from the restricted row with environment precedence (0.2172ms)
+✔ runtime signing secrets have no browser grants or write permission for the service client (1.351ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 223.4828

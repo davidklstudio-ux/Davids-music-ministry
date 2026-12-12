@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0d10">
+<title>David’s Audio Style Player | Offline</title>
+<link rel="stylesheet" href="/assets/software-access.css">
+<script defer src="/assets/browser-style-audio.js"></script>
+<script defer src="/assets/browser-access-license.js"></script>
+<script defer src="/assets/browser-style-midi.js"></script>
+<script defer src="/assets/web-player.js"></script>
+<script defer src="/assets/browser-style-library.js"></script>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="/"><img src="/assets/david-ministry-logo.png" width="42" height="42" alt=""><span>David’s Music Ministry<small>Offline website app</small></span></a></header>
+<main>
+<section class="account-panel web-player" id="web-player" data-offline-shell aria-labelledby="web-player-title">
+  <div class="panel-heading"><div><p class="eyebrow">Browser player</p><h2 id="web-player-title">David’s Audio Style Player</h2></div><span class="pill" id="web-badge">Locked</span></div>
+  <p id="web-message" class="message" role="status">Checking this device’s saved approval…</p>
+  <p><a class="button secondary" href="/software-access.html#web-player" data-web-reconnect>Reconnect and check access</a></p>
+  <div id="web-controls" hidden>
+    <div class="player-console">
+      <label class="style-file">Open a Yamaha Audio Style (.aus)<input id="web-file" type="file" accept=".aus"></label>
+      <p id="web-sound-status" class="hint" role="status">Choose a style file to begin.</p>
+      <div class="player-transport">
+        <div class="player-actions"><button class="button" id="web-play" type="button" disabled>▶ Play</button><button class="button secondary" id="web-stop" type="button" disabled>■ Stop</button></div>
+        <p id="web-transport-status" class="transport-status" aria-live="polite"></p>
+      </div>
+      <div class="tempo-bank">
+        <div class="knob-heading"><label for="web-tempo">Tempo</label><span><output id="web-tempo-value" for="web-tempo">120</output> BPM</span></div>
+        <div class="tempo-controls"><button type="button" class="button secondary" id="web-minus" aria-label="Decrease tempo by 1 BPM">−</button><input type="range" id="web-tempo" min="5" max="500" step="0.01" value="120"><button type="button" class="button secondary" id="web-plus" aria-label="Increase tempo by 1 BPM">+</button></div>
+      </div>
+      <div id="web-sections" class="section-bank" aria-label="Style sections"></div>
+      <label class="switch-timing">Section switch timing<select id="web-timing"><option value="0">Measure boundary</option><option value="1">Next beat</option></select></label>
+    </div>
+    <details class="mixer" id="web-library">
+      <summary>Style list &amp; favorites</summary>
+      <p class="hint">Add your own <code>.aus</code> files to keep them in this browser for later, including offline.</p>
+      <label>Add styles to this device<input id="web-library-files" type="file" accept=".aus" multiple></label>
+      <div class="player-actions library-toolbar"><label><input id="web-library-favorites" type="checkbox"> Favorites only</label></div>
+      <ul id="web-library-list" class="library-list"></ul>
+      <p id="web-library-status" class="message" role="status"></p>
+    </details>
+    <details class="mixer keyboard-panel" id="web-midi">
+      <summary>Connect a Yamaha keyboard</summary>
+      <p class="hint">In desktop Chrome or Edge, connect your keyboard by USB MIDI and enable MIDI clock output. For section buttons, enable Yamaha Style Control/System Exclusive output when your keyboard supports it. In Safari, use the player controls on this screen.</p>
+      <div class="player-actions"><button type="button" class="button secondary" id="web-midi-connect" disabled>Connect keyboard</button><label>Input <select id="web-midi-input" disabled aria-label="MIDI input"><option value="">Select a MIDI input</option></select></label></div>
+      <p id="web-midi-status" class="message" role="status">Load an Audio Style before connecting a keyboard.</p>
+    </details>
+    <details class="mixer">
+      <summary>Volume, EQ &amp; reverb</summary>
+      <div class="mixer-grid">
+        <label for="web-volume">Volume <output id="web-volume-value" for="web-volume">80%</output><input type="range" id="web-volume" min="0" max="100" value="80"></label>
+        <label for="web-low">Low EQ <output id="web-low-value" for="web-low">0 dB</output><input type="range" id="web-low" min="-12" max="12" value="0"></label>
+        <label for="web-mid">Mid EQ <output id="web-mid-value" for="web-mid">0 dB</output><input type="range" id="web-mid" min="-12" max="12" value="0"></label>
+        <label for="web-high">High EQ <output id="web-high-value" for="web-high">0 dB</output><input type="range" id="web-high" min="-12" max="12" value="0"></label>
+        <label for="web-reverb">Reverb level <output id="web-reverb-value" for="web-reverb">0%</output><input type="range" id="web-reverb" min="0" max="100" value="0"></label>
+        <label for="web-room">Reverb size <output id="web-room-value" for="web-room">40%</output><input type="range" id="web-room" min="0" max="100" value="40"></label>
+      </div>
+    </details>
+    <p class="hint">Audio is read from the selected file on your device. Keep the file available locally for offline use.</p>
+  </div>
+</section>
+<footer><p>Sign in and check approval online on this device before using the player offline.</p></footer>
+</main>
+</body>
+</html>

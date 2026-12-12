@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>David's Audio Style Player | David's Music Ministry</title>
+<meta name="description" content="Play supported Yamaha Audio Styles in your browser with one-time approval from David’s Music Ministry.">
+<meta name="theme-color" content="#0b0d10">
+<link rel="icon" href="assets/david-ministry-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/software-access.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0"></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/app-icon-192.png">
+<script defer src="/assets/install-app.js"></script>
+<script defer src="/assets/browser-style-audio.js"></script>
+<script defer src="/assets/browser-access-license.js"></script>
+<script defer src="/assets/browser-style-midi.js"></script>
+<script defer src="/assets/web-player.js"></script>
+<script defer src="/assets/browser-style-library.js"></script>
+<script defer src="/assets/software-access.js"></script>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="/"><img src="assets/david-ministry-logo.png" width="42" height="42" alt=""><span>David's Music Ministry<small>Tools for your worship ministry</small></span></a><a class="quiet-link" href="/">Back to the ministry</a></header>
+<main>
+<section class="player-hero"><div><p class="eyebrow">David's Music Tools &amp; Resources</p><h1>David’s Audio<br><span>Style Player</span></h1><p class="lead">Play supported Yamaha Audio Styles in your browser. Choose your sections, set the tempo and shape the sound for your worship set.</p><div class="feature-tags"><span>Intro, Main, Fill &amp; Ending</span><span>Tempo, EQ &amp; reverb</span><span>One-time approval</span></div><div class="player-actions hero-player-actions"><a class="button" href="#web-player">Open browser player ↓</a><button type="button" class="button secondary" data-install-app>Install Website App</button></div><p class="hint" data-install-note hidden role="status"></p><p class="hint">Use Chrome on your computer or Android, or Safari on your iPhone or iPad.</p><p class="hint">For offline playback, open the installed app and check your approval online first. Access can last up to 24 hours between online checks.</p></div><div class="player-preview" aria-hidden="true"><div class="preview-top"><span>DAVID'S AUDIO STYLE PLAYER</span><span class="preview-led"></span></div><p class="preview-tempo">139<span>BPM</span></p><div class="preview-labels"><span>INTRO</span><span>MAIN VARIATION</span></div><div class="preview-buttons"><span>I</span><span>II</span><span>III</span><span class="lit">A</span><span>B</span><span>C</span><span>D</span></div><div class="preview-strip"><span>BREAK</span><span>ENDING I · II · III</span><span>▶ / ■</span></div><p>Made for your next worship set.</p></div></section>
+<section class="steps" aria-label="How access works"><article><span class="step-number">01</span><h2>Sign in</h2><p>Use or create a ministry account with your Gmail address.</p></article><article><span class="step-number">02</span><h2>Request access</h2><p>Request access below, then send the prepared email from the same Gmail address. The ministry owner reviews it personally.</p></article><article><span class="step-number">03</span><h2>Play after approval</h2><p>Check access and choose a local <code>.aus</code> file. Your approval follows the same account to other devices.</p></article></section>
+<section class="account-panel" aria-labelledby="account-title"><div class="panel-heading"><div><p class="eyebrow">Player access</p><h2 id="account-title" tabindex="-1">Your ministry account</h2></div><span class="pill" id="account-badge">Signed out</span></div><p class="muted" id="account-description">Sign in with your ministry account. For a first-time request, use the Gmail address that will send your approval email.</p><form id="access-signin"><label>Email address<input id="access-email" name="email" type="email" autocomplete="email" maxlength="254" required></label><label>Password<input id="access-password" name="password" type="password" autocomplete="current-password" required></label><div class="player-actions"><button class="button" id="signin-button" type="submit">Sign in</button><button class="button secondary" id="signup-button" type="submit">Create account</button></div></form><div class="account-actions" hidden id="signed-in-actions"><span id="signed-in-email"></span><button class="button secondary" id="signout-button" type="button">Sign out</button></div><p role="status" aria-live="polite" id="account-message" class="message"></p></section>
+<section class="account-panel web-player" id="web-player" aria-labelledby="web-player-title">
+  <div class="panel-heading"><div><p class="eyebrow">Browser player</p><h2 id="web-player-title">David’s Audio Style Player</h2></div><span class="pill" id="web-badge">Locked</span></div>
+  <p id="web-message" class="message" role="status">Sign in and request approval to unlock the player.</p>
+  <div class="player-actions">
+    <a class="button" id="web-sign-in" href="#account-title">Sign in to request access</a>
+    <button class="button secondary" type="button" id="web-check" disabled>Check access</button>
+    <button class="button" type="button" id="web-request" hidden>Request player access</button>
+    <a class="button" id="web-gmail" target="_blank" rel="noopener noreferrer" hidden>Email request in Gmail ↗</a>
+  </div>
+  <div id="web-controls" hidden>
+    <div class="player-console">
+      <label class="style-file">Open a Yamaha Audio Style (.aus)<input id="web-file" type="file" accept=".aus"></label>
+      <p id="web-sound-status" class="hint" role="status">Choose a style file to begin.</p>
+      <div class="player-transport">
+        <div class="player-actions"><button class="button" id="web-play" type="button" disabled>▶ Play</button><button class="button secondary" id="web-stop" type="button" disabled>■ Stop</button></div>
+        <p id="web-transport-status" class="transport-status" aria-live="polite"></p>
+      </div>
+      <div class="tempo-bank">
+        <div class="knob-heading"><label for="web-tempo">Tempo</label><span><output id="web-tempo-value" for="web-tempo">120</output> BPM</span></div>
+        <div class="tempo-controls"><button type="button" class="button secondary" id="web-minus" aria-label="Decrease tempo by 1 BPM">−</button><input type="range" id="web-tempo" min="5" max="500" step="0.01" value="120"><button type="button" class="button secondary" id="web-plus" aria-label="Increase tempo by 1 BPM">+</button></div>
+      </div>
+      <div id="web-sections" class="section-bank" aria-label="Style sections"></div>
+      <label class="switch-timing">Section switch timing<select id="web-timing"><option value="0">Measure boundary</option><option value="1">Next beat</option></select></label>
+    </div>
+    <details class="mixer" id="web-library">
+      <summary>Style list &amp; favorites</summary>
+      <p class="hint">Add your own <code>.aus</code> files to keep them in this browser for later, including offline.</p>
+      <label>Add styles to this device<input id="web-library-files" type="file" accept=".aus" multiple></label>
+      <div class="player-actions library-toolbar"><label><input id="web-library-favorites" type="checkbox"> Favorites only</label></div>
+      <ul id="web-library-list" class="library-list"></ul>
+      <p id="web-library-status" class="message" role="status"></p>
+    </details>
+    <details class="mixer keyboard-panel" id="web-midi">
+      <summary>Connect a Yamaha keyboard</summary>
+      <p class="hint">In desktop Chrome or Edge, connect your keyboard by USB MIDI and enable MIDI clock output. For section buttons, enable Yamaha Style Control/System Exclusive output when your keyboard supports it. In Safari, use the player controls on this screen.</p>
+      <div class="player-actions"><button type="button" class="button secondary" id="web-midi-connect" disabled>Connect keyboard</button><label>Input <select id="web-midi-input" disabled aria-label="MIDI input"><option value="">Select a MIDI input</option></select></label></div>
+      <p id="web-midi-status" class="message" role="status">Load an Audio Style before connecting a keyboard.</p>
+    </details>
+    <details class="mixer">
+      <summary>Volume, EQ &amp; reverb</summary>
+      <div class="mixer-grid">
+        <label for="web-volume">Volume <output id="web-volume-value" for="web-volume">80%</output><input type="range" id="web-volume" min="0" max="100" value="80"></label>
+        <label for="web-low">Low EQ <output id="web-low-value" for="web-low">0 dB</output><input type="range" id="web-low" min="-12" max="12" value="0"></label>
+        <label for="web-mid">Mid EQ <output id="web-mid-value" for="web-mid">0 dB</output><input type="range" id="web-mid" min="-12" max="12" value="0"></label>
+        <label for="web-high">High EQ <output id="web-high-value" for="web-high">0 dB</output><input type="range" id="web-high" min="-12" max="12" value="0"></label>
+        <label for="web-reverb">Reverb level <output id="web-reverb-value" for="web-reverb">0%</output><input type="range" id="web-reverb" min="0" max="100" value="0"></label>
+        <label for="web-room">Reverb size <output id="web-room-value" for="web-room">40%</output><input type="range" id="web-room" min="0" max="100" value="40"></label>
+      </div>
+    </details>
+    <p class="hint">Audio is read from the selected file on your device. Keep the file available locally for offline use.</p>
+  </div>
+</section>
+<section class="approval-panel" id="approval-panel" hidden aria-labelledby="approvals-title"><div class="panel-heading"><div><p class="eyebrow">Ministry owner</p><h2 id="approvals-title">Review account requests</h2></div><button class="button secondary" id="refresh-requests" type="button">Refresh requests</button></div><p class="muted">Only your authorized owner account can approve, deny or revoke access. Email links open this review page; they never approve a request automatically.</p><div class="request-toolbar"><label>Show<select id="request-filter"><option value="pending">Pending</option><option value="approved">Approved</option><option value="denied">Denied</option><option value="revoked">Revoked</option><option value="all">All requests</option></select></label><span id="request-count" class="muted"></span></div><p id="approval-message" class="message" role="status" aria-live="polite"></p><div id="request-list" class="request-list"></div><p class="hint">Online players recheck access periodically. A device with a valid offline license may keep playing for up to 24 hours after access is revoked.</p></section>
+<footer><p>David's Music Ministry</p><p>Need help with access? <a href="mailto:davidklstudio@gmail.com">davidklstudio@gmail.com</a></p><p><a href="software-privacy.html">Software privacy notice</a></p><p class="hint">The player is an independent tool for supported Yamaha Audio Style files.</p></footer>
+</main>
+<dialog id="decision-dialog"><form method="dialog"><p class="eyebrow">Confirm your decision</p><h2 id="decision-title">Review access</h2><p id="decision-detail"></p><label class="sender-check" id="sender-check-label" hidden><input id="sender-check" type="checkbox"> I checked that the Gmail sender matches the account email.</label><div class="dialog-actions"><button class="button secondary" value="cancel">Cancel</button><button class="button" id="confirm-decision" value="confirm">Confirm</button></div></form></dialog>
+</body></html>

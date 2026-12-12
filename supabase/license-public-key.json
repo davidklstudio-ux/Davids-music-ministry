@@ -1,0 +1,8 @@
+{
+  "kty": "RSA",
+  "kid": "dmm-player-2026-11",
+  "alg": "RS256",
+  "use": "sig",
+  "n": "zPw7imHCr8alBrDOyraXMefoS8edMRju5MTstPACB_UfOY3aGK9Lfqm9Gxlz62QOZY8Z90ARTB_PATGjcy5_6Ab28gyZ2zR4s76vCcoFIk6wqR16vMOaq_PP-HUoYcjCYh0VVSrwJtYukDJnuqGo-Y9EsCt0rvt51a661fWFBYhgvaOp2u3uf1m3HsBCrsCw3syYsDxoOHlUFMn39MNAzUU_HGpFhGjKP3TSWP5ZchX9npDJBnIbWZtfs3-ezO-9l2pbDsRsS3FrxGZvBkFW5W1sYjAM1nO-OB0Lw7W4b8hsxL8Qd7Li8Y-XQcJ_JTVtC32BqmPoF_ij3KdDktspUQ",
+  "e": "AQAB"
+}

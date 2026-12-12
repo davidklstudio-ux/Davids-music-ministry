@@ -190,6 +190,9 @@
   });
 
   client.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT') {
+      try { localStorage.removeItem('dmm-web-offline-lease'); } catch {}
+    }
     currentUser = session?.user || null;
     accountButton.title = currentUser ? `Signed in: ${currentUser.email}` : 'Sign in or manage account';
     accountButton.setAttribute('aria-label', accountButton.title);
