@@ -1,9 +1,10 @@
 (() => {
   'use strict';
   let pendingPrompt = null;
+  let prompting = false;
   const buttons = [...document.querySelectorAll('[data-install-app]')];
   const notes = [...document.querySelectorAll('[data-install-note]')];
-  const setup = 'Open the installed app while online and sign in with your approved email to prepare this device for offline playback.';
+  const setup = 'The installed app opens the David’s Music Ministry homepage. Sign in and check your player access online on each device first. With approved player access, local styles can play offline for up to 24 hours after the last access check. Downloads and other website resources need an internet connection.';
   const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   function update() {
     for (const button of buttons) button.hidden = standalone();
@@ -46,10 +47,17 @@
     for (const note of notes) { note.textContent = setup; note.hidden = false; }
   });
   for (const button of buttons) button.addEventListener('click', async () => {
+    if (prompting) return;
     const prompt = pendingPrompt;
     if (!prompt) { showInstructions(); return; }
     pendingPrompt = null;
+    prompting = true;
+    for (const installButton of buttons) installButton.disabled = true;
     try { await prompt.prompt(); } catch { showInstructions(); }
+    finally {
+      prompting = false;
+      for (const installButton of buttons) installButton.disabled = false;
+    }
   });
   update();
   if (window.isSecureContext && 'serviceWorker' in navigator) {

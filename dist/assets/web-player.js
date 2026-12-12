@@ -12,7 +12,7 @@
   const saveLease = value => {
     try { if (value) localStorage.setItem(leaseKey, value); else localStorage.removeItem(leaseKey); } catch {}
   };
-  let identity, api, generation = 0, job = 0, status = 'signed_out', grant, deadline = 0;
+  let identity, api, accountKnown = false, generation = 0, job = 0, status = 'signed_out', grant, deadline = 0;
   let engine, style, decoding, loadedName = '', gmail = '', checking = false, nextCheck = 0, trackGeneration = 0;
   let midi, midiReady = false, midiSysex = false, midiInput = '', midiSelection = 0, midiClock = false, midiPlaying = false;
   const midiPanel = get('midi'), midiButton = get('midi-connect'), midiSelect = get('midi-input'), midiMessage = get('midi-status');
@@ -49,6 +49,11 @@
       requestButton.hidden = !identity || !['not_requested','pending'].includes(status);
       requestButton.disabled = checking || navigator.onLine === false;
     }
+    const requestDetails = get('request-details');
+    if (requestDetails) {
+      requestDetails.hidden = !identity || !['not_requested','pending'].includes(status);
+      requestDetails.disabled = checking;
+    }
     if (gmailLink) {
       gmailLink.hidden = !gmail || status !== 'pending' || navigator.onLine === false;
       if (gmail) gmailLink.href = gmail; else gmailLink.removeAttribute('href');
@@ -84,7 +89,22 @@
     }
     return false;
   }
-  function gmailUrl(value, email) {
+  const profileFields = [['request-name', 'Name', 100], ['request-model', 'Keyboard model', 100], ['request-note', 'Message', 500]];
+  function clearRequestDetails() {
+    for (const [id] of profileFields) { const field = get(id); if (field) field.value = ''; }
+  }
+  function requestProfile() {
+    const lines = [];
+    for (const [id, label, limit] of profileFields) {
+      const field = get(id), value = typeof field?.value === 'string' ? field.value.trim() : '';
+      if ([...value].length > limit || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value) || (id !== 'request-note' && /[\r\n\t]/.test(value))) {
+        field?.focus?.(); throw new Error('Use a valid ' + label.toLowerCase() + ' of up to ' + limit + ' characters.');
+      }
+      if (value) lines.push(label + ': ' + value);
+    }
+    return lines;
+  }
+  function gmailUrl(value, email, profile = []) {
     try {
       const url = new URL(value);
       if (url.origin !== 'https://mail.google.com' || url.username || url.password || url.pathname !== '/mail/' || url.hash) return '';
@@ -92,11 +112,17 @@
       if (new Set(keys).size !== keys.length || keys.some(k => !['view','fs','to','su','body','authuser'].includes(k))) return '';
       if (url.searchParams.get('view') !== 'cm' || url.searchParams.get('to') !== 'davidklstudio@gmail.com') return '';
       if (url.searchParams.get('authuser')?.toLowerCase() !== email.toLowerCase()) return '';
+      if (profile.length) url.searchParams.set('body', (url.searchParams.get('body') || '') + '\n\nAbout me (provided by the requester)\n' + profile.join('\n'));
       return url.href;
     } catch { return ''; }
   }
   async function check(request = false) {
     if (!identity || checking || offlineShell) return;
+    let profile = [];
+    if (request) {
+      try { profile = requestProfile(); }
+      catch (error) { show(error.message); return; }
+    }
     if (navigator.onLine === false) {
       if (!allowed() && !(await restoreOffline()) && navigator.onLine === false) show('Connect to the internet to check your access.');
       return;
@@ -120,9 +146,12 @@
         }
       } else {
         saveLease(null);
-        if (phase === 'pending' && request) gmail = gmailUrl(result.gmail_compose_url, identity.email);
+        if (phase === 'pending' && request) gmail = gmailUrl(result.gmail_compose_url, identity.email, profile);
         if (phase !== 'pending') gmail = '';
-        lock(phase, result.message || 'Player access has not been approved.');
+        const message = phase === 'pending' && request && result.notification_status !== 'sent'
+          ? 'Request saved. Open Email request in Gmail and press Send from ' + identity.email + ' to davidklstudio@gmail.com. Your player stays locked until the ministry owner approves this account.'
+          : result.message || 'Player access has not been approved.';
+        lock(phase, message);
         nextCheck = performance.now() + 30000;
       }
     } catch (error) {
@@ -140,13 +169,20 @@
   function setAccount(session, request) {
     api = request;
     const next = session?.user?.id && session?.user?.email ? { id: session.user.id, email: session.user.email.trim().toLowerCase() } : null;
-    if (next?.id === identity?.id && next?.email === identity?.email) return;
+    if (accountKnown && next?.id === identity?.id && next?.email === identity?.email) return;
+    accountKnown = true;
     if (identity) saveLease(null);
+    clearRequestDetails();
     generation++; job++; identity = next; checking = false; gmail = ''; nextCheck = 0;
     lock(next ? 'locked' : 'signed_out', next ? 'Checking your access…' : 'Sign in with your ministry account to use the player.');
     if (identity) void check();
+    else if (location.hash === '#web-player') {
+      el('account-title')?.scrollIntoView?.({ block: 'center' });
+      el('access-email')?.focus?.({ preventScroll: true });
+    }
   }
   function signOut() {
+    clearRequestDetails();
     saveLease(null); generation++; job++; identity = null; checking = false; gmail = '';
     lock('signed_out', 'Sign in with your ministry account to use the player.');
   }

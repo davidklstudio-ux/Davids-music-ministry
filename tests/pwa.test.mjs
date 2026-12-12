@@ -44,8 +44,8 @@ function worker() {
     },
     caches: {
       open: async key => ({ put: async (url, response) => state.assets.set(key + ':' + url, response) }),
-      keys: async () => ['dmm-player-shell-old', 'dmm-player-shell-1', 'unrelated'],
-      delete: async key => { state.deleted = key; },
+      keys: async () => ['dmm-player-shell-old', 'dmm-player-shell-1', 'dmm-player-shell-2', 'unrelated'],
+      delete: async key => { (state.deleted ??= []).push(key); },
       match: async (url, { cacheName }) => state.assets.get(cacheName + ':' + url)?.clone()
     }
   });
@@ -64,7 +64,7 @@ test('worker caches only the offline shell and its static dependencies, then cla
   await event('activate');
   assert.equal(state.activated, true);
   assert.equal(state.claimed, true);
-  assert.equal(state.deleted, 'dmm-player-shell-old');
+  assert.deepEqual(state.deleted.sort(), ['dmm-player-shell-1', 'dmm-player-shell-old']);
   assert.equal(state.assets.size, 12);
   for (const { url, options } of state.calls) {
     assert.match(new URL(url).pathname, /^\/(offline-player\.html$|assets\/)/);
@@ -130,7 +130,8 @@ test('install button provides the iOS route and consumes the Chromium install pr
   });
   await handlers.click();
   assert.match(alerts[0], /Safari.*Share.*Add to Home Screen/);
-  assert.match(alerts[0], /approved email/);
+  assert.match(alerts[0], /homepage/);
+  assert.match(alerts[0], /24 hours/);
   let prompted = 0, prevented = false;
   handlers.beforeinstallprompt({ preventDefault() { prevented = true; }, async prompt() { prompted++; } });
   await handlers.click();
@@ -140,5 +141,24 @@ test('install button provides the iOS route and consumes the Chromium install pr
   handlers.appinstalled();
   assert.equal(button.hidden, true);
   assert.equal(note.hidden, false);
-  assert.match(note.textContent, /offline playback/);
+  assert.match(note.textContent, /styles can play offline/);
+});
+
+test('an open native install prompt prevents repeated install actions', async () => {
+  const handlers = {}, alerts = [];
+  const button = { addEventListener(name, handler) { handlers[name] = handler; } };
+  vm.runInNewContext(read('assets/install-app.js').toString(), {
+    document: { querySelectorAll: selector => selector === '[data-install-app]' ? [button] : [], createElement: () => ({ style: {}, setAttribute() {} }) },
+    window: { matchMedia: () => ({ matches: false }), alert: message => alerts.push(message), addEventListener: (name, handler) => { handlers[name] = handler; } },
+    navigator: { userAgent: 'Chrome' }
+  });
+  let finish;
+  handlers.beforeinstallprompt({ preventDefault() {}, prompt: () => new Promise(resolve => { finish = resolve; }) });
+  const waiting = handlers.click();
+  assert.equal(button.disabled, true);
+  await handlers.click();
+  assert.equal(alerts.length, 0);
+  finish();
+  await waiting;
+  assert.equal(button.disabled, false);
 });

@@ -114,6 +114,49 @@ test('approval gates online controls, prepares offline playback and clears on si
   assert.equal(offline.el('controls').hidden, true);
 });
 
+test('request details go into the account Gmail draft and clear when the account changes', async () => {
+  const browser = mount({ verify: async () => null });
+  const draft = new URL('https://mail.google.com/mail/');
+  draft.searchParams.set('view', 'cm');
+  draft.searchParams.set('to', 'davidklstudio@gmail.com');
+  draft.searchParams.set('authuser', account.email);
+  draft.searchParams.set('body', 'Account email: ' + account.email);
+  let requests = 0;
+  const api = async (path, options) => {
+    if (path !== '/request') return { status: 'not_requested' };
+    requests++;
+    assert.equal(options.body.platform, 'web');
+    assert.equal(options.body.email, undefined);
+    return { status: 'pending', notification_status: 'not_configured', gmail_compose_url: draft.href };
+  };
+  browser.app.setAccount({ user: account }, api);
+  await tick();
+  browser.el('request-name').value = 'A musician';
+  browser.el('request-model').value = 'Yamaha PSR-SX920';
+  browser.el('request-note').value = 'Sunday worship\nChurch keyboard team';
+  browser.el('request').click();
+  await until(() => !browser.el('gmail').hidden);
+  const email = new URL(browser.el('gmail').href);
+  assert.equal(email.searchParams.get('to'), 'davidklstudio@gmail.com');
+  assert.equal(email.searchParams.get('authuser'), account.email);
+  assert.match(email.searchParams.get('body'), /Name: A musician/);
+  assert.match(email.searchParams.get('body'), /Keyboard model: Yamaha PSR-SX920/);
+  assert.match(email.searchParams.get('body'), /Message: Sunday worship\nChurch keyboard team/);
+  assert.match(browser.el('message').textContent, /Request saved.*press Send/);
+  assert.equal(browser.el('controls').hidden, true);
+  browser.el('request-name').value = 'x'.repeat(101);
+  browser.el('request').click();
+  await tick();
+  assert.equal(requests, 1);
+  assert.match(browser.el('message').textContent, /up to 100 characters/);
+  browser.app.setAccount({ user: { ...account, email: 'someone@example.com' } }, api);
+  await tick();
+  assert.equal(browser.el('request-name').value, '');
+  assert.equal(browser.el('request-model').value, '');
+  assert.equal(browser.el('request-note').value, '');
+  assert.equal(browser.el('gmail').hidden, true);
+});
+
 test('approved loaded styles route keyboard tempo, section and transport, then disconnect on revoke', async () => {
   const { issue, verify } = await pair;
   let driver, currentAudio, revoked = false;

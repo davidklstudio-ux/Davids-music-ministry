@@ -147,6 +147,7 @@ function renderCollection(collection, playlist, videos, open) {
 }
 
 async function setupCatalog() {
+  const initialHash = location.hash;
   const catalog = find('#catalog');
   const search = find('#resourceSearch');
   const models = find('#modelFilter');
@@ -209,6 +210,9 @@ async function setupCatalog() {
     search.focus();
   });
   update();
+  if (['#music-tools', '#install-app'].includes(initialHash) && location.hash === initialHash) {
+    document.getElementById(initialHash.slice(1))?.scrollIntoView({ block: 'start' });
+  }
 }
 
 function renderPack(pack) {
