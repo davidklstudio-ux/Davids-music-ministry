@@ -12,6 +12,14 @@ An owner decision applies once to a verified Supabase account and its normalized
 
 The approval has no timed renewal requirement. Each derived offline license lasts 24 hours and is refreshed online by the app. Revocation stops new leases; already issued offline leases remain valid until their expiry.
 
+## Approval from the owner email
+
+Apply `20261215011531_software_email_approval.sql` before deploying the updated function. With a configured Resend key and verified sender, the automatic notification sent only to `davidklstudio@gmail.com` contains a private approval link. It opens the Vercel confirmation page without a website login. The owner explicitly chooses Approve or Deny. GET and email link previews cannot make a decision.
+
+The 256-bit random capability appears only in the owner email's URL fragment. Member API responses and member-created Gmail drafts never receive it. The database stores its SHA-256 hash, request version, owner ID and 24-hour expiry. The service-only decision RPC locks the request and token, validates the pending version, and consumes the token in the same transaction. Expiry, rotation, a prior owner decision or reuse makes the link invalid. Anyone with this private email link can make its pending decision, so the owner should keep the message private.
+
+The deployed configuration currently requires the existing manual Gmail draft flow until the sender is configured. Those drafts link to the owner-authenticated review page. New no-login capabilities are never created for the member to send themselves. An account's Auth confirmed timestamp can be automatic in this project, so the automatic notification describes the signed-in account email without claiming independently proven mailbox ownership. The owner checks the intended email before approving.
+
 ## Deployed function files
 
 Deploy these together as the `software-access` Edge Function:
@@ -46,10 +54,12 @@ The Edge Function caches configuration for at most 30 seconds. Its health output
 ## API
 
 - `GET /health`: service version, account approval scope, configuration readiness flags and automatic/manual Gmail mode; no identities or secrets.
-- `POST /request` accepts the authenticated body `{ device_id, platform, device_name }`. The website sends `web` as the platform. Existing clients can still send `windows` or `android`. One account request is created or returned idempotently. Pending replies include `review_url`, `approval_email`, `gmail_compose_url` and actual `notification_status`. An already approved account returns its device-bound license without another email.
+- `POST /request` accepts the authenticated body `{ device_id, platform, device_name }`, with optional `requester_details` strings `name`, `keyboard_model` and `message` bounded to 100, 100 and 500 characters. These self-reported details enter only the automatic email and never supply the account identity or access role. The website sends `web` as the platform. Existing clients can still send `windows` or `android`. One account request is created or returned idempotently. Pending replies include `review_url`, `approval_email`, `gmail_compose_url` and actual `notification_status`. An already approved account returns its device-bound license without another email.
 - `GET /status?device_id=...`: read-only account status. Approved accounts receive a license for the supplied device, including a previously unseen device. It never registers a new approval record.
 - `GET /admin/requests`: owner-only bounded list; optional `request_id` and `limit` filters.
 - `POST /admin/decision`: owner-only `{ request_id, status, expected_version }`, with status `approved`, `denied` or `revoked`.
+- `POST /email-review`: no website login, body `{ token }`; valid owner-email capabilities return requester email/device/platform/date and expiry without consuming the capability.
+- `POST /email-decision`: no website login, body `{ token, status }`, with `approved` or `denied`; atomically consumes a valid capability and records the configured owner as decision actor. Invalid, consumed, expired and stale capabilities return 410. Both email routes fail closed while trusted automatic delivery is unconfigured.
 
 Gmail compose URLs open drafts only. Opening the review link, email prefetch, GET requests, client-supplied role fields and editable user metadata cannot grant access.
 

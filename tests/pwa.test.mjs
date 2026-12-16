@@ -44,7 +44,7 @@ function worker() {
     },
     caches: {
       open: async key => ({ put: async (url, response) => state.assets.set(key + ':' + url, response) }),
-      keys: async () => ['dmm-player-shell-old', 'dmm-player-shell-1', 'dmm-player-shell-2', 'unrelated'],
+      keys: async () => ['dmm-player-shell-old', 'dmm-player-shell-1', 'dmm-player-shell-2', 'dmm-player-shell-3', 'unrelated'],
       delete: async key => { (state.deleted ??= []).push(key); },
       match: async (url, { cacheName }) => state.assets.get(cacheName + ':' + url)?.clone()
     }
@@ -64,8 +64,8 @@ test('worker caches only the offline shell and its static dependencies, then cla
   await event('activate');
   assert.equal(state.activated, true);
   assert.equal(state.claimed, true);
-  assert.deepEqual(state.deleted.sort(), ['dmm-player-shell-1', 'dmm-player-shell-old']);
-  assert.equal(state.assets.size, 12);
+  assert.deepEqual(state.deleted.sort(), ['dmm-player-shell-1', 'dmm-player-shell-2', 'dmm-player-shell-old']);
+  assert.equal(state.assets.size, 14);
   for (const { url, options } of state.calls) {
     assert.match(new URL(url).pathname, /^\/(offline-player\.html$|assets\/)/);
     assert.equal(options.redirect, 'error');

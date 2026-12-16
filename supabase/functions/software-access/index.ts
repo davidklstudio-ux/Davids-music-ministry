@@ -19,6 +19,7 @@ function databaseError(error: { message?: string; code?: string } | null) {
     REQUEST_RATE_LIMIT: [429, 'request_rate_limit', 'Too many account requests. Try again later or contact the ministry.'],
     VERSION_CONFLICT: [409, 'version_conflict', 'This request changed. Refresh it before deciding.'],
     REQUEST_NOT_FOUND: [404, 'request_not_found', 'The access request was not found.'],
+    EMAIL_TOKEN_INVALID: [410, 'email_review_expired', 'This approval link expired or the request has already changed.'],
   };
   const match = errors[error.message || ''];
   if (match) throw new AccessError(...match);
@@ -56,6 +57,27 @@ const db = {
       p_request_id: value.requestId, p_actor_id: value.actorId, p_status: value.status, p_expected_version: value.expectedVersion,
     }); databaseError(error); if (!data?.id) throw new Error('Decision storage failed'); return data;
   },
+  async issueEmailToken(value: { requestId: string; expectedVersion: number; ownerId: string; tokenHash: string; expiresAt: string }) {
+    const { data, error } = await requireClient().rpc('software_access_issue_email_token', {
+      p_request_id: value.requestId, p_expected_version: value.expectedVersion, p_owner_id: value.ownerId,
+      p_token_hash: value.tokenHash, p_expires_at: value.expiresAt,
+    }); databaseError(error); return data === true;
+  },
+  async reviewEmailToken(tokenHash: string, ownerId: string) {
+    const { data, error } = await requireClient().rpc('software_access_review_email_token', {
+      p_token_hash: tokenHash, p_owner_id: ownerId,
+    }); databaseError(error); return data;
+  },
+  async decideEmailToken(value: { tokenHash: string; ownerId: string; status: string }) {
+    const { data, error } = await requireClient().rpc('software_access_decide_email_token', {
+      p_token_hash: value.tokenHash, p_owner_id: value.ownerId, p_status: value.status,
+    }); databaseError(error); if (!data?.id) throw new Error('Email decision storage failed'); return data;
+  },
+  async revokeEmailToken(requestId: string, tokenHash: string) {
+    const { error } = await requireClient().rpc('software_access_revoke_email_token', {
+      p_request_id: requestId, p_token_hash: tokenHash,
+    }); databaseError(error);
+  },
 };
 
 const escapeHtml = (value: string) => String(value).replace(/[&<>"']/g, character => ({
@@ -78,20 +100,28 @@ function createHandler(runtime: ReturnType<typeof resolveRuntimeConfig>) {
   signLicense: createLicenseSigner(privateJwk),
   async health() {
     let databaseReady = false;
+    let emailTokenStorageReady = false;
     if (client) {
       try { const { error } = await client.from('software_access_requests').select('id').limit(1); databaseReady = !error; } catch { /* readiness only */ }
+      try { const { error } = await client.from('software_access_email_tokens').select('request_id').limit(1); emailTokenStorageReady = !error; } catch { /* readiness only */ }
     }
-    return runtimeReadiness(runtime, databaseReady, Boolean(client));
+    const readiness = runtimeReadiness(runtime, databaseReady, Boolean(client));
+    return { ...readiness, email_approval_ready: readiness.mail_configured && readiness.owner_configured && emailTokenStorageReady };
   },
-  async sendNotification({ request, reviewUrl, idempotencyKey }: { request: { email: string; platform: string; device_name: string }; reviewUrl: string; idempotencyKey: string }) {
+  async sendNotification({ request, reviewUrl, idempotencyKey }: { request: { email: string; platform: string; device_name: string; requester_details: { name?: string; keyboard_model?: string; message?: string } }; reviewUrl: string; idempotencyKey: string }) {
     const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 10000);
+    const details = Object.entries(request.requester_details || {}).map(([key, value]) => [
+      ({ name: 'Name', keyboard_model: 'Keyboard model', message: 'Message' } as Record<string, string>)[key], String(value),
+    ]);
+    const detailsText = details.map(([label, value]) => `${label}: ${value}`).join('\n');
+    const detailsHtml = details.map(([label, value]) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`).join('');
     try {
       const response = await fetch('https://api.resend.com/emails', {
         method: 'POST', signal: controller.signal,
         headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
         body: JSON.stringify({ from: mailFrom, to: [adminEmail], reply_to: request.email, subject: 'David’s Audio Style Player — access request',
-          text: `A verified ministry member requested account access to David’s Audio Style Player.\n\nEmail: ${request.email}\nPlatform: ${request.platform}\nDevice: ${request.device_name}\n\nReview request: ${reviewUrl}\n\nSign in as the ministry owner, then choose Approve or Deny. Opening this email link does not grant access.`,
-          html: `<h2>David’s Audio Style Player access request</h2><p>A verified ministry member requested one-time account access.</p><dl><dt>Email</dt><dd>${escapeHtml(request.email)}</dd><dt>Platform</dt><dd>${escapeHtml(request.platform)}</dd><dt>Device</dt><dd>${escapeHtml(request.device_name)}</dd></dl><p><a href="${escapeHtml(reviewUrl)}">Review request</a></p><p>Sign in as the ministry owner, then choose Approve or Deny. Opening this link does not grant access.</p>` }),
+          text: `A signed-in ministry account requested access to David’s Audio Style Player.\n\nAccount email: ${request.email}\nPlatform: ${request.platform}\nDevice: ${request.device_name}\n${detailsText ? '\nAbout the requester (self-reported)\n' + detailsText + '\n' : ''}\nReview and approve or deny: ${reviewUrl}\n\nThis private link expires in 24 hours. It opens a confirmation screen without a website login. Check that you intend to approve this account email before confirming. Opening the link alone makes no decision. Keep this message private.`,
+          html: `<h2>David’s Audio Style Player access request</h2><p>A signed-in ministry account requested access.</p><dl><dt>Account email</dt><dd>${escapeHtml(request.email)}</dd><dt>Platform</dt><dd>${escapeHtml(request.platform)}</dd><dt>Device</dt><dd>${escapeHtml(request.device_name)}</dd></dl>${detailsHtml ? '<h3>About the requester (self-reported)</h3><dl>' + detailsHtml + '</dl>' : ''}<p><a href="${escapeHtml(reviewUrl)}">Approve or deny this account</a></p><p>This private link expires in 24 hours and opens a confirmation screen without a website login. Check that you intend to approve this account email before confirming. Opening the link alone makes no decision. Keep this message private.</p>` }),
       });
       if (!response.ok) return { status: 'failed' };
       const result = await response.json();

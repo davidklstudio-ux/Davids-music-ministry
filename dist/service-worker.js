@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'dmm-player-shell-';
-const CACHE = CACHE_PREFIX + '2';
+const CACHE = CACHE_PREFIX + '3';
 const SHELL = '/offline-player.html';
 const launchPaths = new Set(['/', '/index.html', '/software-access.html']);
 const javascript = /^(text|application)\/(x-)?javascript\b/i;
@@ -11,6 +11,8 @@ const staticFiles = new Map([
   ['/assets/david-ministry-logo.png', /^image\/png\b/i],
   ['/assets/app-icon-192.png', /^image\/png\b/i],
   ['/assets/app-icon-512.png', /^image\/png\b/i],
+  ['/assets/app-icon-180.png', /^image\/png\b/i],
+  ['/assets/app-icon-maskable-512.png', /^image\/png\b/i],
   ['/assets/browser-access-license.js', javascript],
   ['/assets/browser-style-audio.js', javascript],
   ['/assets/browser-aus-worker.js', javascript],

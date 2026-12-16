@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { webcrypto } from 'node:crypto';
-import { AccessError, AUDIENCE, ISSUER, KEY_ID, LEASE_SECONDS, WEBSITE, VERCEL_WEBSITE, OWNER_EMAIL, createLicenseSigner, createSoftwareAccessHandler } from '../functions/software-access/logic.mjs';
+import { AccessError, AUDIENCE, ISSUER, KEY_ID, LEASE_SECONDS, WEBSITE, VERCEL_WEBSITE, OWNER_EMAIL, createLicenseSigner, createSoftwareAccessHandler, hashEmailToken } from '../functions/software-access/logic.mjs';
 import { resolveRuntimeConfig, runtimeReadiness } from '../functions/software-access/runtime-config.mjs';
 
 const OWNER = '11111111-1111-4111-8111-111111111111';
@@ -16,7 +16,7 @@ const payload = { device_id: DEVICE, platform: 'windows', device_name: 'Music PC
 
 function setup(options = {}) {
   let clock = time, identity = user(MEMBER), mails = 0, decisions = 0;
-  const records = new Map();
+  const records = new Map(), emailTokens = new Map(), delivered = [];
   const db = {
     async requestAccount(value) {
       const key = `${value.userId}:${value.email}`;
@@ -49,11 +49,35 @@ function setup(options = {}) {
       if (row.status !== value.status) { row.status = value.status; row.version++; row.decided_by = value.actorId; decisions++; }
       return row;
     },
+    async issueEmailToken(value) {
+      const row = [...records.values()].find(item => item.id === value.requestId);
+      if (!row || row.status !== 'pending' || row.version !== value.expectedVersion) return false;
+      for (const [hash, token] of emailTokens) if (token.requestId === value.requestId) emailTokens.delete(hash);
+      emailTokens.set(value.tokenHash, value);
+      return true;
+    },
+    async reviewEmailToken(hash, ownerId) {
+      const token = emailTokens.get(hash);
+      const row = token && [...records.values()].find(item => item.id === token.requestId);
+      if (!token || token.ownerId !== ownerId || Date.parse(token.expiresAt) <= clock || !row || row.status !== 'pending' || row.version !== token.expectedVersion) return null;
+      return { request: { email: row.email, platform: row.platform, device_name: row.device_name, created_at: row.created_at }, expires_at: token.expiresAt };
+    },
+    async decideEmailToken(value) {
+      const review = await db.reviewEmailToken(value.tokenHash, value.ownerId);
+      if (!review) throw new AccessError(410, 'email_review_expired', 'Link expired or changed');
+      const token = emailTokens.get(value.tokenHash);
+      const row = await db.decide({ requestId: token.requestId, actorId: value.ownerId, status: value.status, expectedVersion: token.expectedVersion });
+      emailTokens.delete(value.tokenHash);
+      return row;
+    },
+    async revokeEmailToken(requestId, hash) {
+      if (emailTokens.get(hash)?.requestId === requestId) emailTokens.delete(hash);
+    },
   };
   const deps = { db, now: () => clock, getUser: async token => token === TOKEN ? identity : null,
     signLicense: options.signLicense || (async () => 'signed.test.license'),
     health: async () => ({ auth_configured: true, database_ready: true, signing_configured: true, owner_configured: true, mail_configured: true }),
-    async sendNotification(value) { mails++; assert.equal(new URL(value.reviewUrl).origin, WEBSITE); assert.ok(!value.reviewUrl.includes(TOKEN));
+    async sendNotification(value) { mails++; delivered.push(value); assert.equal(new URL(value.reviewUrl).origin, VERCEL_WEBSITE); assert.ok(!value.reviewUrl.includes(TOKEN));
       if (options.mailFails) throw new Error('Provider failed'); return { status: 'sent', providerId: 'provider-test-id' }; },
   };
   const handler = createSoftwareAccessHandler(deps, { adminUserId: OWNER, mailConfigured: true, ...options });
@@ -63,14 +87,14 @@ function setup(options = {}) {
     const response = await handler(new Request(`${ISSUER}${path}`, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }));
     return { response, body: response.status === 204 ? null : await response.json() };
   };
-  return { deps, handler, call, records, setUser: value => { identity = value; }, advance: value => { clock += value; },
+  return { deps, handler, call, records, emailTokens, delivered, setUser: value => { identity = value; }, advance: value => { clock += value; },
     get mails() { return mails; }, get decisions() { return decisions; } };
 }
 
 test('public health exposes readiness flags without requiring identity', async () => {
   const s = setup(); const result = await s.call('/health', 'GET', undefined, { Authorization: '' });
   assert.equal(result.response.status, 200); assert.equal(result.body.service, 'software-access'); assert.equal(result.body.ready, true);
-  assert.equal(result.body.mail_ready, true); assert.equal(result.body.version, '2'); assert.equal(result.body.approval_scope, 'account'); assert.ok(!JSON.stringify(result.body).includes('member@'));
+  assert.equal(result.body.mail_ready, true); assert.equal(result.body.version, '3'); assert.equal(result.body.approval_scope, 'account'); assert.ok(!JSON.stringify(result.body).includes('member@'));
 });
 test('all data endpoints require an authenticated, confirmed Supabase identity', async () => {
   const s = setup();
@@ -133,6 +157,80 @@ test('notification failure is visible, with throttled retry rather than false se
   await s.call('/request', 'POST', payload); assert.equal(s.mails, 1);
   s.advance(900000); await s.call('/request', 'POST', payload); assert.equal(s.mails, 2);
   assert.equal(s.records.size, 1);
+  assert.equal(s.emailTokens.size, 0);
+});
+
+test('only the owner notification receives an expiring email token, and GET cannot act on it', async () => {
+  const s = setup();
+  const reply = await s.call('/request', 'POST', { ...payload, requester_details: { name: 'Church musician', keyboard_model: 'SX920', message: 'Sunday worship' } }, { Origin: WEBSITE });
+  const mail = s.delivered[0], link = new URL(mail.reviewUrl);
+  assert.equal(link.pathname, '/software-email-review.html');
+  const token = new URLSearchParams(link.hash.slice(1)).get('token');
+  assert.match(token, /^[0-9a-f]{64}$/);
+  assert.equal(JSON.stringify(reply.body).includes(token), false);
+  assert.equal(new URL(reply.body.gmail_compose_url).hash, '');
+  assert.equal(s.emailTokens.has(await hashEmailToken(token)), true);
+  assert.equal([...s.emailTokens.keys()].includes(token), false);
+  assert.equal(mail.request.requester_details.name, 'Church musician');
+  assert.equal(mail.request.email, user(MEMBER).email);
+  for (const endpoint of ['/email-review', '/email-decision']) {
+    assert.equal((await s.call(endpoint, 'GET', undefined, { Authorization: '' })).response.status, 405);
+  }
+  const review = await s.call('/email-review', 'POST', { token }, { Authorization: '' });
+  assert.equal(review.response.status, 200);
+  assert.equal(review.body.request.email, user(MEMBER).email);
+  assert.equal(s.decisions, 0);
+  assert.equal(s.emailTokens.size, 1);
+  assert.equal((await s.call('/email-decision', 'POST', { token, status: 'approved' }, { Authorization: '' })).body.status, 'approved');
+  assert.equal(s.decisions, 1);
+  assert.equal((await s.call('/status?device_id=' + DEVICE)).body.status, 'approved');
+  assert.equal((await s.call('/email-decision', 'POST', { token, status: 'denied' }, { Authorization: '' })).response.status, 410);
+  assert.equal(s.decisions, 1);
+});
+
+test('expired, rotated, wrong-owner and stale email tokens cannot approve an account', async () => {
+  const s = setup(); await s.call('/request', 'POST', payload);
+  const tokenFromMail = index => new URLSearchParams(new URL(s.delivered[index].reviewUrl).hash.slice(1)).get('token');
+  const first = tokenFromMail(0);
+  s.advance(86400000);
+  assert.equal((await s.call('/email-review', 'POST', { token: first }, { Authorization: '' })).response.status, 410);
+  await s.call('/request', 'POST', payload);
+  const second = tokenFromMail(1);
+  assert.notEqual(first, second);
+  assert.notEqual(s.delivered[0].idempotencyKey, s.delivered[1].idempotencyKey);
+  assert.equal((await s.call('/email-decision', 'POST', { token: first, status: 'approved' }, { Authorization: '' })).response.status, 410);
+  s.emailTokens.get(await hashEmailToken(second)).ownerId = OTHER;
+  assert.equal((await s.call('/email-review', 'POST', { token: second }, { Authorization: '' })).response.status, 410);
+  s.emailTokens.get(await hashEmailToken(second)).ownerId = OWNER;
+  s.setUser(user(OWNER)); const row = [...s.records.values()][0];
+  await s.call('/admin/decision', 'POST', { request_id: row.id, status: 'denied', expected_version: row.version });
+  assert.equal((await s.call('/email-decision', 'POST', { token: second, status: 'approved' }, { Authorization: '' })).response.status, 410);
+  assert.equal(row.status, 'denied');
+});
+
+test('email decisions are restricted to explicit valid decisions and require a trusted mail channel', async () => {
+  const s = setup(); await s.call('/request', 'POST', payload);
+  const token = new URLSearchParams(new URL(s.delivered[0].reviewUrl).hash.slice(1)).get('token');
+  assert.equal((await s.call('/email-review', 'POST', { token: 'bad' }, { Authorization: '' })).response.status, 400);
+  assert.equal((await s.call('/email-review', 'POST', { token, actor_id: OWNER }, { Authorization: '' })).response.status, 400);
+  assert.equal((await s.call('/email-decision', 'POST', { token, status: 'revoked' }, { Authorization: '' })).response.status, 400);
+  const noMail = setup({ mailConfigured: false });
+  assert.equal((await noMail.call('/email-review', 'POST', { token }, { Authorization: '' })).response.status, 503);
+  assert.equal(s.decisions, 0);
+});
+
+test('optional automatic-email profile is bounded and cannot supply an account identity or role', async () => {
+  const s = setup();
+  for (const details of [{ name: 'x'.repeat(101) }, { keyboard_model: 'bad\nmodel' }, { message: 'x'.repeat(501) }, { email: 'owner@example.com' }, { role: 'owner' }, []]) {
+    assert.equal((await s.call('/request', 'POST', { ...payload, requester_details: details })).response.status, 400);
+  }
+  assert.equal(s.records.size, 0);
+  const migration = await readFile(new URL('../migrations/20261215011531_software_email_approval.sql', import.meta.url), 'utf8');
+  assert.match(migration, /software_access_email_tokens enable row level security/);
+  assert.match(migration, /from public, anon, authenticated/);
+  assert.match(migration, /consumed_at = now\(\)/);
+  assert.match(migration, /existing\.version <> token\.request_version/);
+  assert.doesNotMatch(migration, /security definer/i);
 });
 test('missing mail configuration preserves pending request and reports not configured', async () => {
   const s = setup({ mailConfigured: false }); const result = await s.call('/request', 'POST', payload);

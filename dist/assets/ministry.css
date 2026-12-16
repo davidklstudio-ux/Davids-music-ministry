@@ -51,6 +51,8 @@ p { margin-bottom: 1rem; }
 .hero-models { color: var(--muted); margin: 1.45rem 0 0; font-size: .9rem; }
 .hero-models span { color: var(--gold); margin-inline: .4em; }
 .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+[data-install-app] { gap: .65rem; }
+[data-install-app] img { border-radius: 50%; flex-shrink: 0; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .65rem .95rem; border: 1px solid transparent; border-radius: 8px; background: var(--gold); color: #20151a; font-size: .94rem; font-weight: 750; line-height: 1.25; text-decoration: none; text-align: center; }
 .button:hover:not(:disabled) { background: #ffe1a7; }
 .button.secondary { color: var(--ink); background: transparent; border-color: #615864; }

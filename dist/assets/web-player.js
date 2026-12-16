@@ -89,20 +89,20 @@
     }
     return false;
   }
-  const profileFields = [['request-name', 'Name', 100], ['request-model', 'Keyboard model', 100], ['request-note', 'Message', 500]];
+  const profileFields = [['request-name', 'Name', 100, 'name'], ['request-model', 'Keyboard model', 100, 'keyboard_model'], ['request-note', 'Message', 500, 'message']];
   function clearRequestDetails() {
     for (const [id] of profileFields) { const field = get(id); if (field) field.value = ''; }
   }
   function requestProfile() {
-    const lines = [];
-    for (const [id, label, limit] of profileFields) {
+    const lines = [], details = {};
+    for (const [id, label, limit, key] of profileFields) {
       const field = get(id), value = typeof field?.value === 'string' ? field.value.trim() : '';
       if ([...value].length > limit || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value) || (id !== 'request-note' && /[\r\n\t]/.test(value))) {
         field?.focus?.(); throw new Error('Use a valid ' + label.toLowerCase() + ' of up to ' + limit + ' characters.');
       }
-      if (value) lines.push(label + ': ' + value);
+      if (value) { lines.push(label + ': ' + value); details[key] = value; }
     }
-    return lines;
+    return { lines, details };
   }
   function gmailUrl(value, email, profile = []) {
     try {
@@ -118,7 +118,7 @@
   }
   async function check(request = false) {
     if (!identity || checking || offlineShell) return;
-    let profile = [];
+    let profile = { lines: [], details: {} };
     if (request) {
       try { profile = requestProfile(); }
       catch (error) { show(error.message); return; }
@@ -133,7 +133,7 @@
     try {
       const id = deviceId();
       const result = await api(request ? '/request' : '/status?device_id=' + id,
-        request ? { method: 'POST', body: { device_id: id, platform: 'web', device_name: 'Website player' } } : {});
+        request ? { method: 'POST', body: { device_id: id, platform: 'web', device_name: 'Website player', requester_details: profile.details } } : {});
       if (account !== generation || ticket !== job) return;
       const phase = result.status;
       if (phase === 'approved') {
@@ -146,7 +146,7 @@
         }
       } else {
         saveLease(null);
-        if (phase === 'pending' && request) gmail = gmailUrl(result.gmail_compose_url, identity.email, profile);
+        if (phase === 'pending' && request) gmail = gmailUrl(result.gmail_compose_url, identity.email, profile.lines);
         if (phase !== 'pending') gmail = '';
         const message = phase === 'pending' && request && result.notification_status !== 'sent'
           ? 'Request saved. Open Email request in Gmail and press Send from ' + identity.email + ' to davidklstudio@gmail.com. Your player stays locked until the ministry owner approves this account.'

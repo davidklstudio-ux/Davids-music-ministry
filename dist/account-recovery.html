@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0b0d10">
+  <title>Reset your password | David’s Music Ministry</title>
+  <link rel="stylesheet" href="/assets/software-access.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0"></script>
+  <script defer src="/assets/account-recovery.js"></script>
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="/"><img src="/assets/david-ministry-logo.png" width="42" height="42" alt=""><span>David’s Music Ministry<small>Your ministry account</small></span></a></header>
+  <main class="access-flow">
+    <section class="account-panel" aria-labelledby="recovery-title">
+      <p class="eyebrow">Account recovery</p>
+      <h1 id="recovery-title">Reset your password</h1>
+      <p id="recovery-message" class="message" role="status" aria-live="polite">Enter your ministry account email to request a password reset link.</p>
+      <form id="recovery-request" class="access-flow-form">
+        <label>Email address<input id="recovery-email" type="email" autocomplete="email" maxlength="254" required></label>
+        <button class="button" id="recovery-send" type="submit">Email a reset link</button>
+      </form>
+      <form id="recovery-reset" class="access-flow-form" hidden>
+        <p>Set a new password for <strong id="recovery-account"></strong>.</p>
+        <label>New password<input id="recovery-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+        <label>Confirm new password<input id="recovery-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+        <button class="button" id="recovery-save" type="submit">Save new password</button>
+      </form>
+      <p class="hint">Use the most recent password reset email. For an expired link, request a new one with the same account email.</p>
+      <p><a class="quiet-link" id="recovery-signin" href="/software-access.html#account-title">Return to sign in</a></p>
+    </section>
+  </main>
+</body>
+</html>

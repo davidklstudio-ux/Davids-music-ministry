@@ -4,11 +4,13 @@ export const VERCEL_WEBSITE = 'https://davids-music-ministry-phi.vercel.app';
 export const AUDIENCE = 'dmm-aus-player';
 export const KEY_ID = 'dmm-player-2026-11';
 export const LEASE_SECONDS = 86400;
+export const EMAIL_REVIEW_SECONDS = 86400;
 export const OWNER_EMAIL = 'davidklstudio@gmail.com';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DEVICE = /^[0-9a-f]{32,64}$/;
 const STATUS = new Set(['pending', 'approved', 'denied', 'revoked']);
 const encoder = new TextEncoder();
+const EMAIL_TOKEN = /^[0-9a-f]{64}$/;
 
 export class AccessError extends Error {
   constructor(status, code, message) { super(message); this.status = status; this.code = code; }
@@ -19,6 +21,30 @@ export function base64url(bytes) {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export async function hashEmailToken(token, webcrypto = globalThis.crypto) {
+  if (typeof token !== 'string' || !EMAIL_TOKEN.test(token)) fail(400, 'invalid_email_token', 'This email approval link is invalid.');
+  const hash = await webcrypto.subtle.digest('SHA-256', encoder.encode(token));
+  return [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function requesterDetails(value) {
+  if (value === undefined) return {};
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => !['name', 'keyboard_model', 'message'].includes(key))) {
+    fail(400, 'invalid_requester_details', 'Use valid details for your access request.');
+  }
+  const result = {};
+  for (const [key, limit] of [['name', 100], ['keyboard_model', 100], ['message', 500]]) {
+    if (value[key] === undefined) continue;
+    if (typeof value[key] !== 'string') fail(400, 'invalid_requester_details', 'Use valid details for your access request.');
+    const text = value[key].trim();
+    if ([...text].length > limit || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text) || (key !== 'message' && /[\r\n\t]/.test(text))) {
+      fail(400, 'invalid_requester_details', 'Use valid details for your access request.');
+    }
+    if (text) result[key] = text;
+  }
+  return result;
 }
 
 export function createLicenseSigner(privateJwk, webcrypto = globalThis.crypto) {
@@ -113,21 +139,31 @@ function statusMessage(status) {
   }[status];
 }
 
-async function requestNotification(row, deps, config) {
+async function requestNotification(row, deps, config, profile) {
   if (row.status !== 'pending') return row.notification_status;
   const claimed = await deps.db.claimNotification(row.id);
   if (!claimed) return (await deps.db.findRequest(row.user_id, row.email))?.notification_status || row.notification_status;
   let outcome;
   if (!config.mailConfigured) outcome = { status: 'not_configured' };
   else {
+    let tokenHash;
     try {
-      // The notification only links to the owner-authenticated review screen.
-      const reviewUrl = new URL('/software-access.html', config.website);
-      reviewUrl.searchParams.set('request', row.id);
-      outcome = await deps.sendNotification({ request: safeRecord(claimed), reviewUrl: reviewUrl.href,
-        idempotencyKey: `software-access-${row.id}-${new Date(deps.now()).toISOString().slice(0, 10)}` });
+      if (!UUID.test(config.adminUserId)) throw new Error('Owner unavailable');
+      const rawToken = [...globalThis.crypto.getRandomValues(new Uint8Array(32))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+      tokenHash = await hashEmailToken(rawToken);
+      const expiresAt = new Date(deps.now() + EMAIL_REVIEW_SECONDS * 1000).toISOString();
+      const issued = await deps.db.issueEmailToken({ requestId: row.id, expectedVersion: claimed.version,
+        ownerId: config.adminUserId, tokenHash, expiresAt });
+      if (!issued) throw new Error('Request changed');
+      const reviewUrl = new URL('/software-email-review.html', VERCEL_WEBSITE);
+      reviewUrl.hash = 'token=' + rawToken;
+      outcome = await deps.sendNotification({ request: { ...safeRecord(claimed), requester_details: profile }, reviewUrl: reviewUrl.href,
+        idempotencyKey: `software-access-${row.id}-${claimed.notification_claim}` });
       if (!outcome || outcome.status !== 'sent' || typeof outcome.providerId !== 'string') outcome = { status: 'failed' };
     } catch { outcome = { status: 'failed' }; }
+    if (outcome.status !== 'sent' && tokenHash) {
+      try { await deps.db.revokeEmailToken(row.id, tokenHash); } catch (error) { deps.logError?.(error); }
+    }
   }
   await deps.db.finishNotification(row.id, claimed.notification_claim, outcome.status, outcome.providerId || null);
   return outcome.status;
@@ -183,9 +219,24 @@ export function createSoftwareAccessHandler(deps, options = {}) {
       const route = url.pathname.replace(/^\/(?:functions\/v1\/)?software-access(?=\/|$)/, '') || '/';
       if (route === '/health' && request.method === 'GET') {
         const configuration = await deps.health();
-        return json(200, { service: 'software-access', version: '2', approval_scope: 'account', mail_mode: config.mailConfigured ? 'automatic' : 'gmail_compose', configuration,
+        return json(200, { service: 'software-access', version: '3', approval_scope: 'account', mail_mode: config.mailConfigured ? 'automatic' : 'gmail_compose', configuration,
           ready: Boolean(configuration.auth_configured && configuration.database_ready && configuration.signing_configured && configuration.owner_configured),
           mail_ready: Boolean(configuration.mail_configured) });
+      }
+      if (['/email-review', '/email-decision'].includes(route)) {
+        if (request.method !== 'POST') return json(405, { error: 'method_not_allowed', message: 'Use the confirmation page opened by the owner email.' }, { Allow: 'POST, OPTIONS' });
+        singleQuery(url.searchParams, []);
+        if (!config.mailConfigured || !UUID.test(config.adminUserId)) fail(503, 'email_review_unavailable', 'Email approval is unavailable. Contact the ministry owner.');
+        const body = await readJson(request, route === '/email-review' ? ['token'] : ['token', 'status']);
+        const tokenHash = await hashEmailToken(body.token);
+        if (route === '/email-review') {
+          const review = await deps.db.reviewEmailToken(tokenHash, config.adminUserId);
+          if (!review) fail(410, 'email_review_expired', 'This approval link expired or the request has already changed.');
+          return json(200, review);
+        }
+        if (!['approved', 'denied'].includes(body.status)) fail(400, 'invalid_decision', 'Choose approve or deny.');
+        const row = await deps.db.decideEmailToken({ tokenHash, ownerId: config.adminUserId, status: body.status });
+        return json(200, { status: row.status, message: row.status === 'approved' ? 'Account approved. This member can now check player access.' : 'The access request was denied.' });
       }
       const match = /^Bearer ([A-Za-z0-9._~-]{16,8192})$/.exec(request.headers.get('authorization') || '');
       if (!match) fail(401, 'sign_in_required', 'Sign in to your ministry account.');
@@ -200,14 +251,15 @@ export function createSoftwareAccessHandler(deps, options = {}) {
       user = { ...user, email: user.email.trim().toLowerCase() };
       if (route === '/request' && request.method === 'POST') {
         singleQuery(url.searchParams, []);
-        const body = await readJson(request, ['device_id', 'platform', 'device_name']);
+        const body = await readJson(request, ['device_id', 'platform', 'device_name', 'requester_details']);
+        const profile = requesterDetails(body.requester_details);
         const deviceId = readDevice(body.device_id);
         if (!['windows', 'android', 'web'].includes(body.platform)) fail(400, 'invalid_platform', 'Choose a supported player platform.');
         const name = typeof body.device_name === 'string' ? body.device_name.trim() : '';
         if (!name || [...name].length > 80 || /[\u0000-\u001f\u007f]/.test(name)) fail(400, 'invalid_device_name', 'Use a device name of 1 to 80 characters.');
         const row = await deps.db.requestAccount({ userId: user.id, email: user.email, deviceId, platform: body.platform, deviceName: name });
         const reviewConfig = { ...config, website: config.allowedOrigins.includes(origin) ? origin : config.website };
-        const notificationStatus = await requestNotification(row, deps, reviewConfig);
+        const notificationStatus = await requestNotification(row, deps, reviewConfig, profile);
         const reply = { request_id: row.id, status: row.status, version: row.version,
           approval_scope: 'account', notification_status: notificationStatus, message: statusMessage(row.status) };
         if (row.status === 'pending') {
