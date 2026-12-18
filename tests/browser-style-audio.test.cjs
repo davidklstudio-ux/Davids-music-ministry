@@ -98,3 +98,56 @@ test('browser decoder and renderer play verified real styles together', {
     assert.ok(l.some(value => Math.abs(value) > .01) && r.some(value => Math.abs(value) > .01));
   }
 });
+
+const { BrowserStyleAudio } = require('../dist/assets/browser-style-audio.js');
+test('external phase correction converges without seeking or resetting the playing section', () => {
+  const audio = open([section('Main A')]); audio.start();
+  let lastBeat = 0;
+  for (let pulse = 0; pulse < 192; pulse++) {
+    const expected = pulse / 24 + .08;
+    audio.synchronize(expected + (pulse % 2 ? .001 : -.001), 120);
+    assert.ok(Math.abs(audio.phaseCorrection) <= 2.4);
+    render(audio, Math.round(RATE * 60 / 120 / 24));
+    assert.ok(audio.beat > lastBeat); lastBeat = audio.beat;
+    assert.equal(audio.state().section, 'Main A'); assert.equal(audio.playing, true);
+  }
+  assert.ok(Math.abs(audio.beat - (192 / 24 + .08)) < .005, 'phase error: ' + (audio.beat - 8.08));
+});
+
+test('scheduled clock follows tempo changes in the audio output time domain', () => {
+  const audio = new BrowserStyleAudio();
+  audio.context = { currentTime: 1, state: 'running', getOutputTimestamp: () => ({ contextTime: .9, performanceTime: 2000 }) };
+  audio.clockBase = { at: 1, playing: false, beat: 0, tempo: 120 };
+  audio.scheduleClock({ type: 'start', at: 1.1, beat: 0 });
+  audio.scheduleClock({ type: 'tempo', at: 1.6, value: 60 });
+  assert.ok(Math.abs(audio.clockTimeForBeat(0) - 2200) < 1e-8);
+  assert.ok(Math.abs(audio.clockTimeForBeat(1) - 2700) < 1e-8);
+  assert.ok(Math.abs(audio.clockTimeForBeat(2) - 3700) < 1e-8);
+  assert.ok(Math.abs(audio.performanceTimeToContext(2200) - 1.1) < 1e-8);
+});
+
+for (const action of ['stop','load','close','expiry']) test('an async audio start cannot survive ' + action, async () => {
+  const audio = new BrowserStyleAudio();
+  const style = { tempo: 120, numerator: 4, denominator: 4, sections: [section('Main A')] };
+  audio.load(style); const messages = []; audio.send = (type,data) => messages.push({type,...data});
+  let finish; audio.connect = () => new Promise(resolve => { finish = resolve; });
+  const pending = audio.start();
+  if (action === 'expiry') audio.accessDeadline = -1; else if (action === 'load') audio.load(style); else audio[action]();
+  finish(); assert.equal(await pending, false);
+  assert.equal(messages.some(message => message.type === 'start'), false); assert.equal(audio.state().playing, false);
+});
+
+test('audio start arms a future output onset and retains the warmed audio context', async () => {
+  const audio = new BrowserStyleAudio();
+  audio.context = { currentTime: 1, state: 'running', getOutputTimestamp: () => ({ contextTime: .95, performanceTime: 2000 }) };
+  audio.connect = async () => {};
+  audio.load({ tempo: 120, numerator: 4, denominator: 4, sections: [section('Main A')] });
+  const original = audio.context;
+  assert.equal(await audio.start(), true);
+  assert.equal(audio.state().playing, true);
+  assert.ok(Math.abs(audio.clockSnapshot().startTime - 1.12) < 1e-8);
+  assert.ok(Math.abs(audio.clockTimeForBeat(0) - 2170) < 1e-8);
+  audio.stop(); assert.equal(audio.clockSnapshot().playing, false);
+  audio.load({ tempo: 96, numerator: 4, denominator: 4, sections: [section('Main A')] });
+  assert.equal(audio.context, original); assert.equal(audio.clockSnapshot().startTime, undefined);
+});

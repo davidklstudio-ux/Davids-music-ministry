@@ -74,6 +74,7 @@
       this.rate = rate; this.ratio = SOURCE_RATE / rate;
       this.sections = new Map(); this.current = null; this.main = null; this.pending = null;
       this.playing = false; this.tempo = 120; this.beat = 0; this.startBeat = 0; this.timing = 0;
+      this.phaseCorrection = 0;
       this.grainPositions = new Float64Array(4); this.grainAges = new Int32Array(4);
       this.referenceL = new Float64Array(48); this.referenceR = new Float64Array(48);
       this.lastL = this.lastR = this.joinL = this.joinR = this.joinFrames = this.stopFrames = 0;
@@ -84,23 +85,31 @@
       this.sections = sections; this.meter = meter; this.tempo = tempo;
       this.main = [...sections.values()].find(section => section.main) || null;
       this.current = this.main || sections.values().next().value;
-      this.pending = null; this.playing = false; this.beat = this.startBeat = 0;
+      this.pending = null; this.playing = false; this.beat = this.startBeat = 0; this.phaseCorrection = 0;
       this.lastL = this.lastR = this.joinFrames = this.stopFrames = 0; this.resetGrains();
     }
     resetGrains() { this.count = 0; this.hop = 0; this.direct = false; this.directFrame = 0; }
-    start() {
+    start(beat = 0) {
       if (!this.current) return;
-      this.pending = null; this.playing = true; this.beat = this.startBeat = 0;
+      this.pending = null; this.playing = true; this.beat = Math.max(0, beat); this.startBeat = 0; this.phaseCorrection = 0;
       this.lastL = this.lastR = this.joinFrames = this.stopFrames = 0; this.resetGrains();
     }
-    resume() {
+    resume(beat) {
       if (!this.current || this.playing) return;
+      if (Number.isFinite(beat)) this.beat = Math.max(0, beat);
       this.playing = true; this.stopFrames = 0; this.joinL = this.joinR = 0; this.joinFrames = 128;
       this.resetGrains();
     }
     stop() {
       if (this.playing) this.stopFrames = 128;
       this.playing = false; this.pending = null; this.resetGrains();
+    }
+    synchronize(beat, tempo) {
+      if (!Number.isFinite(beat) || !Number.isFinite(tempo) || tempo < 5 || tempo > 500) return;
+      this.tempo = tempo;
+      // Follow phase without seeking or resetting grains. A bounded PLL avoids
+      // clicks and prevents timestamp jitter from becoming sudden tempo jumps.
+      this.phaseCorrection = this.playing ? clamp((beat - this.beat) * 60 / .5, -tempo * .02, tempo * .02) : 0;
     }
     select(name) {
       const section = lookup(this.sections, name);
@@ -181,13 +190,13 @@
       this.grainPositions[this.count] = this.match(nominal); this.grainAges[this.count++] = 0; this.hop = HOP;
     }
     render(left, right) {
-      const step = this.tempo / 60 / this.rate;
+      const step = (this.tempo + this.phaseCorrection) / 60 / this.rate;
       for (let frame = 0; frame < left.length; frame++) {
         let l = 0, r = 0;
         if (this.playing) this.advance();
         if (this.playing) {
           const source = this.current;
-          const direct = source.linear > 0 && Math.abs(this.tempo / source.linear - 1) < 1e-8;
+          const direct = source.linear > 0 && Math.abs((this.tempo + this.phaseCorrection) / source.linear - 1) < 1e-8;
           if (direct) {
             if (!this.direct) {
               this.resetGrains(); this.direct = true;
@@ -228,18 +237,15 @@
       constructor() {
         super();
         this.pcm = new PcmTransport(sampleRate);
-        this.reportFrames = 0; this.lastPlaying = false; this.revision = 0;
+        this.reportFrames = 0; this.lastPlaying = false; this.revision = 0; this.commands = [];
         this.port.onmessage = ({ data }) => {
           try {
-            const pcm = this.pcm;
-            if (data.type === 'load') { this.revision = data.revision; pcm.load(data.style); }
+            if (data.type === 'load') { this.revision = data.revision; this.commands.length = 0; this.pcm.load(data.style); }
             else if (data.revision !== this.revision) return;
-            else if (data.type === 'start') pcm.start();
-            else if (data.type === 'resume') pcm.resume();
-            else if (data.type === 'stop') pcm.stop();
-            else if (data.type === 'select') pcm.select(data.name);
-            else if (data.type === 'tempo') pcm.tempo = data.value;
-            else if (data.type === 'timing') pcm.timing = data.value;
+            else if (Number.isFinite(data.at) && ['start', 'resume', 'tempo', 'sync'].includes(data.type)) {
+              this.commands.push({ ...data, frame: Math.max(currentFrame, Math.round(data.at * sampleRate)) });
+              this.commands.sort((a, b) => a.frame - b.frame); return;
+            } else this.apply(data);
             this.report();
           } catch (error) {
             this.pcm.stop();
@@ -247,16 +253,32 @@
           }
         };
       }
-      report() {
+      apply(data) {
+        const pcm = this.pcm;
+        if (data.type === 'start') pcm.start(data.beat);
+        else if (data.type === 'resume') pcm.resume(data.beat);
+        else if (data.type === 'stop') { this.commands.length = 0; pcm.stop(); }
+        else if (data.type === 'select') pcm.select(data.name);
+        else if (data.type === 'tempo') { pcm.tempo = data.value; pcm.phaseCorrection = 0; }
+        else if (data.type === 'sync') pcm.synchronize(data.beat, data.value);
+        else if (data.type === 'timing') pcm.timing = data.value;
+      }
+      report(contextTime = currentTime) {
         this.lastPlaying = this.pcm.playing; this.reportFrames = 0;
-        this.port.postMessage({ revision: this.revision, state: this.pcm.state() });
+        this.port.postMessage({ revision: this.revision, state: this.pcm.state(), contextTime });
       }
       process(_inputs, outputs) {
         const output = outputs[0];
         if (!output || output.length < 2) return true;
-        if (this.pcm.playing || this.pcm.stopFrames > 0) this.pcm.render(output[0], output[1]);
+        let cursor = 0;
+        while (this.commands.length && this.commands[0].frame < currentFrame + output[0].length) {
+          const command = this.commands.shift(), end = Math.max(cursor, command.frame - currentFrame);
+          if (end > cursor) this.pcm.render(output[0].subarray(cursor, end), output[1].subarray(cursor, end));
+          cursor = end; this.apply(command);
+        }
+        if (cursor < output[0].length) this.pcm.render(output[0].subarray(cursor), output[1].subarray(cursor));
         this.reportFrames += output[0].length;
-        if (this.pcm.playing !== this.lastPlaying || (this.pcm.playing && this.reportFrames >= sampleRate / 12)) this.report();
+        if (this.pcm.playing !== this.lastPlaying || (this.pcm.playing && this.reportFrames >= sampleRate / 24)) this.report((currentFrame + output[0].length) / sampleRate);
         return true;
       }
     }
@@ -272,14 +294,69 @@
       this.reverb = 0; this.room = .5; this.roomApplied = -1; this.timing = 0;
       this.revision = 0; this.action = 0; this.closed = false; this.accessDeadline = Infinity;
       this.view = { playing: false, section: null, pendingSection: null, tempo: 120, beat: 0 };
+      this.clockBase = { at: 0, playing: false, beat: 0, tempo: 120 }; this.clockEvents = []; this.clockListeners = new Set(); this.armedAt = null; this.lastStopAt = null;
     }
     state() { return { ...this.view }; }
+    addClockListener(listener) { this.clockListeners.add(listener); return () => this.clockListeners.delete(listener); }
+    notifyClock() { for (const listener of this.clockListeners) listener(); }
+    clockAt(at) {
+      const state = { ...this.clockBase };
+      const advance = time => { if (state.playing) state.beat += (time - state.at) * state.tempo / 60; state.at = time; };
+      for (const event of this.clockEvents) {
+        if (event.at > at) break;
+        advance(event.at);
+        if (event.type === 'tempo') state.tempo = event.value;
+        else if (event.type === 'stop') state.playing = false;
+        else { state.playing = true; if (Number.isFinite(event.beat)) state.beat = event.beat; }
+      }
+      advance(at); return state;
+    }
+    scheduleClock(event) {
+      if (event.type === 'stop') this.lastStopAt = event.at;
+      else if (event.type === 'start' || event.type === 'resume') this.lastStopAt = null;
+      this.clockEvents.push(event); this.clockEvents.sort((a, b) => a.at - b.at);
+      if (this.clockEvents.length > 64) {
+        const at = this.context?.currentTime || 0;
+        this.clockBase = this.clockAt(at); this.clockEvents = this.clockEvents.filter(item => item.at > at);
+      }
+    }
+    contextTimeToPerformance(at) {
+      const context = this.context, stamp = context?.getOutputTimestamp?.();
+      if (stamp && Number.isFinite(stamp.contextTime) && stamp.performanceTime > 0) {
+        return stamp.performanceTime + (at - stamp.contextTime) * 1000;
+      }
+      return performance.now() + (at - (context?.currentTime || 0) + (context?.outputLatency || context?.baseLatency || 0)) * 1000;
+    }
+    performanceTimeToContext(time) {
+      const at = this.context?.currentTime || 0;
+      return at + (time - this.contextTimeToPerformance(at)) / 1000;
+    }
+    clockSnapshot() {
+      const contextTime = this.context?.currentTime || 0, state = this.clockAt(contextTime);
+      const nextStart = this.clockEvents.find(event => event.at >= contextTime && ['start', 'resume'].includes(event.type));
+      const lastStop = this.lastStopAt;
+      return { ...state, contextTime, performanceTime: this.contextTimeToPerformance(contextTime),
+        startTime: nextStart?.at, startBeat: nextStart?.beat, stopPerformanceTime: Number.isFinite(lastStop) ? this.contextTimeToPerformance(lastStop) : null, running: this.context?.state === 'running' && !this.closed, deadline: this.accessDeadline };
+    }
+    clockTimeForBeat(beat) {
+      let state = { ...this.clockBase };
+      for (const event of [...this.clockEvents, { at: Infinity }]) {
+        if (state.playing && beat >= state.beat - 1e-8 && beat < state.beat + (event.at - state.at) * state.tempo / 60 - 1e-9) {
+          return this.contextTimeToPerformance(state.at + (beat - state.beat) * 60 / state.tempo);
+        }
+        if (!Number.isFinite(event.at)) break;
+        state = this.clockAt(event.at);
+      }
+      return null;
+    }
     load(style) {
       if (this.closed) throw new Error('This player has been closed.');
       this.prepared = prepare(style); this.style = style;
       ++this.action; ++this.revision;
       const section = [...this.prepared.sections.values()].find(item => item.main) || this.prepared.sections.values().next().value;
       this.view = { playing: false, section: section.name, pendingSection: null, tempo: style.tempo, beat: 0 };
+      this.transportWasPlaying = false; this.externalPulse = null; this.armedAt = null; this.lastStopAt = null;
+      this.clockBase = { at: this.context?.currentTime || 0, playing: false, beat: 0, tempo: style.tempo }; this.clockEvents.length = 0;
       this.send('load', { style }); this.send('timing', { value: this.timing }); this.onState(this.state());
     }
     send(type, extra) { this.node?.port.postMessage({ type, revision: this.revision, ...extra }); }
@@ -294,13 +371,26 @@
     }
     setTempo(value) {
       if (!Number.isFinite(value)) return;
-      this.view.tempo = clamp(value, 5, 500); this.send('tempo', { value: this.view.tempo });
+      this.view.tempo = clamp(value, 5, 500);
+      // Stay beyond the MIDI master's committed 90 ms output queue so live
+      // tempo edits cannot leave old-tempo pulses crossing the audio change.
+      const at = (this.context?.currentTime || 0) + (this.node ? .12 : 0);
+      this.scheduleClock({ type: 'tempo', at, value: this.view.tempo });
+      this.send('tempo', { value: this.view.tempo, at });
       if (!this.node) this.onState(this.state());
+    }
+    syncExternalClock(pulse) {
+      if (!pulse || !Number.isFinite(pulse.beat) || !Number.isFinite(pulse.timeStamp) || !Number.isFinite(pulse.tempo)) return;
+      this.externalPulse = { ...pulse };
+      if (!this.node || !this.view.playing || !pulse.running) return;
+      const at = this.context.currentTime + .03;
+      const beat = pulse.beat + (this.contextTimeToPerformance(at) - pulse.timeStamp) * pulse.tempo / 60000;
+      this.send('sync', { at, beat, value: pulse.tempo });
     }
     setSectionTiming(mode) { this.timing = mode === 1 ? 1 : 0; this.send('timing', { value: this.timing }); }
     setAccessDeadline(deadline) {
       this.accessDeadline = deadline;
-      this.applyAccessDeadline();
+      this.applyAccessDeadline(); this.notifyClock();
     }
     applyAccessDeadline() {
       if (!this.accessGate || this.closed) return;
@@ -350,7 +440,7 @@
         if (!AudioContextType) throw new Error('This browser does not support local style audio.');
         try { this.context = new AudioContextType({ sampleRate: SOURCE_RATE, latencyHint: 'playback' }); }
         catch { this.context = new AudioContextType({ latencyHint: 'playback' }); }
-        this.context.addEventListener('statechange', () => this.applyAccessDeadline());
+        this.context.addEventListener('statechange', () => { this.applyAccessDeadline(); this.notifyClock(); });
       }
       const context = this.context;
       if (!context.audioWorklet || !globalThis.AudioWorkletNode) throw new Error('This browser needs HTTPS and AudioWorklet support to play styles.');
@@ -373,7 +463,18 @@
         player.port.onmessage = ({ data }) => {
           if (this.closed || data.revision !== this.revision) return;
           if (data.error) { this.view.playing = false; this.onState(this.state()); this.onError(data.error); }
-          else if (data.state) { this.view = data.state; this.onState(this.state()); }
+          else if (data.state) {
+            if (!data.state.playing && this.transportWasPlaying) this.scheduleClock({ type: 'stop', at: data.contextTime });
+            this.transportWasPlaying = data.state.playing;
+            // A scheduled start stays armed while the worklet reports preceding
+            // silence. A load/report message must not cancel its MIDI Start.
+            if (!(this.armedAt !== null && data.contextTime <= this.armedAt && !data.state.playing)) {
+              this.view = data.state;
+              if (data.state.playing || data.contextTime > this.armedAt) this.armedAt = null;
+              this.onState(this.state());
+            }
+            this.notifyClock();
+          }
         };
         player.onprocessorerror = () => {
           if (this.closed) return;
@@ -388,23 +489,33 @@
       }).catch(error => { this.connection = null; throw error; });
       await Promise.all([resumed, this.connection]);
     }
-    async start({ resume = false } = {}) {
+    async start({ resume = false, when, external = false } = {}) {
       if (this.closed || !this.style) throw new Error('Open an Audio Style first.');
       const ticket = ++this.action;
       await this.connect();
-      if (this.closed || ticket !== this.action) return false;
+      if (this.closed || ticket !== this.action || this.accessDeadline <= performance.now()) return false;
       this.applyAccessDeadline();
-      this.send(resume ? 'resume' : 'start'); return true;
+      const at = Math.max(this.context.currentTime + .03, Number.isFinite(when) ? when : this.context.currentTime + (external ? .03 : .12));
+      const pulse = external ? this.externalPulse : null;
+      const beat = pulse?.running ? Math.max(0, pulse.beat + (this.contextTimeToPerformance(at) - pulse.timeStamp) * pulse.tempo / 60000)
+        : resume ? this.view.beat : 0;
+      const type = resume ? 'resume' : 'start';
+      if (pulse?.tempo) { this.view.tempo = pulse.tempo; this.send('tempo', { at, value: pulse.tempo }); this.scheduleClock({ type: 'tempo', at, value: pulse.tempo }); }
+      this.scheduleClock({ type, at, beat });
+      this.armedAt = at; this.view.playing = true; this.view.pendingSection = null;
+      this.send(type, { at, beat }); this.onState(this.state()); return true;
     }
     stop() {
-      ++this.action; this.view.playing = false; this.view.pendingSection = null;
-      this.send('stop'); this.onState(this.state());
+      ++this.action; this.armedAt = null; this.lastStopAt = null; this.transportWasPlaying = false; this.view.playing = false; this.view.pendingSection = null;
+      const at = this.context?.currentTime || 0, clock = this.clockAt(at);
+      this.clockBase = { ...clock, at, playing: false }; this.clockEvents.length = 0;
+      this.send('stop'); this.onState(this.state()); this.notifyClock();
     }
     close() {
       if (this.closed) return;
       this.stop(); this.closed = true;
       this.node?.disconnect(); this.context?.close().catch(() => {});
-      this.node = this.style = this.prepared = null;
+      this.node = this.style = this.prepared = null; this.clockListeners.clear();
     }
   }
   globalThis.BrowserStyleAudio = BrowserStyleAudio;

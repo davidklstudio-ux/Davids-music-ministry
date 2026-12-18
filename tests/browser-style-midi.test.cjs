@@ -124,3 +124,147 @@ test('disconnect invalidates a permission request that finishes after access is 
   assert.equal(updates, 0);
   assert.deepEqual(midi.inputs(), []);
 });
+const vm = require('node:vm');
+const fs = require('node:fs');
+function scheduler() {
+  let now = 1000, id = 0; const timers = new Map(), sent = [];
+  const output = { id: 'out', name: 'Yamaha Out', type: 'output', state: 'connected', connection: 'open',
+    send(data, time) { sent.push({ data: [...data], time }); }, clear() { this.clears = (this.clears || 0) + 1; },
+    async open() { this.connection = 'open'; }, async close() { this.connection = 'closed'; } };
+  const sandbox = { module: { exports: {} }, performance: { now: () => now },
+    setTimeout(fn, delay) { timers.set(++id, { fn, at: now + delay }); return id; }, clearTimeout(key) { timers.delete(key); } };
+  vm.runInNewContext(fs.readFileSync(require.resolve('../dist/assets/browser-style-midi.js'), 'utf8'), sandbox);
+  const listeners = new Set(), errors = [], midi = new sandbox.module.exports.BrowserStyleMidi({ onClockError: message => errors.push(message) });
+  midi.output = output; midi.setClockMode('internal');
+  const audio = { tempo: 120, playing: true, running: true, startAt: 1100, deadline: Infinity,
+    clockSnapshot() { return { beat: Math.max(0, (now - this.startAt) * this.tempo / 60000), startBeat: 0,
+      startTime: now <= this.startAt ? this.startAt / 1000 : undefined, playing: this.playing && now >= this.startAt,
+      running: this.running, deadline: this.deadline }; },
+    contextTimeToPerformance: time => time * 1000,
+    clockTimeForBeat(beat) { return this.startAt + beat * 60000 / this.tempo; },
+    addClockListener(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+  };
+  const advance = value => { now = value; const due = [...timers].filter(([,timer]) => timer.at <= now); for (const [key,timer] of due) { if (timers.delete(key)) timer.fn(); } };
+  return { midi, audio, output, sent, errors, advance, timers, listeners, now: () => now };
+}
+
+test('internal master sends Start and exactly 24 timestamped pulses per beat from the audio timeline', () => {
+  const s = scheduler();
+  assert.equal(s.midi.startClock({ audio: s.audio }), true);
+  for (let at = 1020; at <= 1620; at += 20) s.advance(at);
+  const clocks = s.sent.filter(event => event.data[0] === 0xf8 && event.time < 1600 - 1e-6);
+  assert.equal(clocks.length, 24);
+  assert.deepEqual(s.sent.find(event => event.data[0] === 0xfa).data, [0xfa]);
+  assert.equal(s.sent.find(event => event.data[0] === 0xfa).time, 1100);
+  for (let i = 0; i < clocks.length; i++) assert.ok(Math.abs(clocks[i].time - (1100 + i * 60000 / 120 / 24)) < 1e-7);
+  s.midi.stopClock();
+  assert.equal(s.sent.at(-1).data[0], 0xfc); assert.equal(s.output.clears, 1);
+  assert.equal(s.timers.size, 0); assert.equal(s.listeners.size, 0);
+});
+
+test('a delayed scheduler never sends a burst of stale pulses and reports clock interruption', () => {
+  const s = scheduler(); s.midi.startClock({ audio: s.audio }); s.advance(1040);
+  const count = s.sent.length; s.advance(1400);
+  assert.equal(s.midi.clockRunning, false);
+  assert.equal(s.sent.length, count + 1); assert.equal(s.sent.at(-1).data[0], 0xfc);
+  assert.match(s.errors[0], /interrupted/); assert.equal(s.timers.size, 0);
+});
+
+test('clock stops and clears pending output on suspension, license expiry, ending and External mode', () => {
+  for (const reason of ['suspend','expire','ending','mode']) {
+    const s = scheduler(); s.midi.startClock({ audio: s.audio }); s.advance(1120);
+    if (reason === 'suspend') s.audio.running = false;
+    if (reason === 'expire') s.audio.deadline = s.now();
+    if (reason === 'ending') s.audio.playing = false;
+    if (reason === 'mode') s.midi.setClockMode('external'); else s.advance(1140);
+    assert.equal(s.midi.clockRunning, false, reason);
+    assert.equal(s.sent.at(-1).data[0], 0xfc, reason); assert.ok(s.output.clears > 0, reason);
+  }
+});
+
+test('master never queues pulses beyond its signed access deadline', () => {
+  const s = scheduler(); s.audio.deadline = 1230; s.midi.startClock({ audio: s.audio });
+  for (let at = 1020; at <= 1240; at += 20) s.advance(at);
+  assert.ok(s.sent.filter(event => event.data[0] === 0xf8).every(event => event.time < 1230));
+  assert.equal(s.midi.clockRunning, false);
+});
+
+test('external clock preserves pulse phase and fractional tempo; Internal ignores returned clock', async t => {
+  const port = new Input('keyboard'); mockAccess(t, port);
+  const pulses = [], tempos = [], sections = [];
+  const midi = new BrowserStyleMidi({ onClock: event => pulses.push(event), onTempo: value => tempos.push(value), onSection: section => sections.push(section) });
+  t.after(() => midi.disconnect()); await midi.connect(); await midi.selectInput(port.id);
+  port.send([0xfa]);
+  for (let i = 0; i < 50; i++) port.send([0xf8], 100 + i * 60000 / (123.456 * 24));
+  assert.equal(pulses[0].beat, 0); assert.equal(pulses[24].beat, 1);
+  assert.ok(Math.abs(tempos.at(-1) - 123.456) < 1e-5);
+  assert.ok(pulses.every(pulse => pulse.running));
+  midi.setClockMode('internal'); const count = pulses.length;
+  port.send([0xf8], 2000); port.send([0xfa], 2001);
+  assert.equal(pulses.length, count);
+  port.send([0xf0,0x43,0x7e,0,0x08,0x7f,0xf7]); assert.deepEqual(sections, ['Main A']);
+});
+
+test('output port selection rejects stale opens and disconnect closes the selected output', async t => {
+  const { access } = mockAccess(t);
+  const output = { id: 'out', name: 'MIDI out', state: 'connected', connection: 'closed',
+    async open() { this.connection = 'open'; }, async close() { this.connection = 'closed'; }, clear() {}, send() {} };
+  access.outputs = new Map([[output.id, output]]);
+  const midi = new BrowserStyleMidi(); t.after(() => midi.disconnect()); await midi.connect();
+  assert.deepEqual(midi.outputs(), [{ id: 'out', name: 'MIDI out' }]);
+  assert.equal(await midi.selectOutput('out'), true); assert.equal(output.connection, 'open');
+  await midi.selectOutput(''); assert.equal(output.connection, 'closed');
+  let resolve; output.open = () => new Promise(yes => { resolve = yes; });
+  const opening = midi.selectOutput('out'); midi.disconnect(); resolve();
+  assert.equal(await opening, false); assert.equal(midi.output, null);
+});
+
+test('a live tempo change stays beyond committed clock packets and has no duplicate or missing pulse', () => {
+  const { BrowserStyleAudio } = require('../dist/assets/browser-style-audio.js');
+  const s = scheduler(), audio = new BrowserStyleAudio();
+  audio.context = { get currentTime() { return (s.now() - 1000) / 1000; }, state: 'running',
+    getOutputTimestamp() { return { contextTime: this.currentTime, performanceTime: s.now() }; } };
+  audio.node = { port: { postMessage() {} } };
+  audio.clockBase = { at: 0, playing: false, beat: 0, tempo: 120 };
+  audio.scheduleClock({ type: 'start', at: .1, beat: 0 });
+  s.midi.startClock({ audio });
+  let boundary;
+  for (let at = 1020; at <= 301000; at += 20) {
+    s.advance(at);
+    if (at === 1320) {
+      audio.setTempo(96); s.midi.setTempo(96);
+      boundary = audio.clockEvents.find(event => event.type === 'tempo').at * 1000 + 1000;
+      assert.ok(boundary > at + s.midi.masterLookahead);
+    }
+  }
+  const clocks = s.sent.filter(event => event.data[0] === 0xf8);
+  const changeBeat = (boundary - 1100) * 120 / 60000;
+  assert.ok(clocks.length > 11000, 'five-minute virtual run');
+  for (let pulse = 0; pulse < clocks.length; pulse++) {
+    const beat = pulse / 24;
+    const expected = beat < changeBeat ? 1100 + beat * 60000 / 120 : boundary + (beat - changeBeat) * 60000 / 96;
+    assert.ok(Math.abs(clocks[pulse].time - expected) < 1e-6, 'pulse ' + pulse + ' time ' + clocks[pulse].time + ' expected ' + expected);
+  }
+  assert.equal(s.errors.length, 0); s.midi.stopClock();
+});
+
+test('natural ending keeps valid pulses and sends Stop at audible end even with output latency', () => {
+  const { BrowserStyleAudio } = require('../dist/assets/browser-style-audio.js');
+  const s = scheduler(), audio = new BrowserStyleAudio();
+  audio.context = { get currentTime() { return (s.now() - 1000) / 1000; }, state: 'running',
+    getOutputTimestamp() { return { contextTime: this.currentTime - .17, performanceTime: s.now() }; } };
+  audio.clockBase = { at: 0, playing: false, beat: 0, tempo: 120 };
+  audio.scheduleClock({ type: 'start', at: .1, beat: 0 });
+  s.midi.startClock({ audio });
+  for (let at = 1020; at <= 1320; at += 20) s.advance(at);
+  audio.scheduleClock({ type: 'stop', at: .32 });
+  const before = s.sent.length; s.midi.stopClock();
+  const ending = s.sent.slice(before);
+  assert.equal(s.midi.clockRunning, false);
+  assert.ok(Math.abs(ending.at(-1).time - 1490) < 1e-7); assert.equal(ending.at(-1).data[0], 0xfc);
+  const clocks = ending.filter(event => event.data[0] === 0xf8);
+  assert.ok(clocks.length > 6); assert.ok(clocks.every(event => event.time >= 1320 && event.time < 1490));
+  assert.ok(clocks.at(-1).time > 1470, 'pulses extend beyond the former 90ms queue to the actual ending');
+  // A subsequent explicit stop cancels the pending natural-ending queue.
+  s.midi.stopClock({ time: s.now() }); assert.equal(s.sent.at(-1).time, s.now());
+});

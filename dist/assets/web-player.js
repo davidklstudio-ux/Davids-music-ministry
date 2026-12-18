@@ -12,10 +12,18 @@
   const saveLease = value => {
     try { if (value) localStorage.setItem(leaseKey, value); else localStorage.removeItem(leaseKey); } catch {}
   };
+  const settingsKey = 'dmm-web-player-settings';
+  const settings = (() => { try { const value = JSON.parse(localStorage.getItem(settingsKey)); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch { return {}; } })();
+  const saveSettings = () => { try { localStorage.setItem(settingsKey, JSON.stringify(settings)); } catch {} };
   let identity, api, accountKnown = false, generation = 0, job = 0, status = 'signed_out', grant, deadline = 0;
   let engine, style, decoding, loadedName = '', gmail = '', checking = false, nextCheck = 0, trackGeneration = 0;
   let midi, midiReady = false, midiSysex = false, midiInput = '', midiSelection = 0, midiClock = false, midiPlaying = false;
+  let midiOutput = '', midiOutputSelection = 0, clockMode = settings.clockMode === 'external' ? 'external' : 'internal';
+  let internalTempo = Number.isFinite(settings.tempo) ? Math.max(5, Math.min(500, settings.tempo)) : null;
+  let effectiveTempo = internalTempo || 120;
   const midiPanel = get('midi'), midiButton = get('midi-connect'), midiSelect = get('midi-input'), midiMessage = get('midi-status');
+  const clockSelect = get('clock-mode'), outputSelect = get('midi-output');
+  if (clockSelect) clockSelect.value = clockMode;
   const midiSupported = Boolean(midiPanel && midiButton && midiSelect && midiMessage &&
     window.BrowserStyleMidi && typeof navigator.requestMIDIAccess === 'function');
   const playerSupported = Boolean(window.BrowserStyleAudio && (window.AudioContext || window.webkitAudioContext) && window.AudioWorkletNode && window.Worker && window.verifyBrowserAccessLicense && window.crypto?.subtle);
@@ -32,12 +40,15 @@
   const allowed = () => status === 'approved' && grant && Date.now() < grant.expiresAt && performance.now() < deadline;
   function show(text) { get('message').textContent = text; }
   function sound(text) { get('sound-status').textContent = text; }
-  function stopAndClear() {
+  function clearStyle() {
     trackGeneration++; decoding?.terminate(); decoding = null;
-    disconnectMidi();
-    engine?.close();
-    engine = null; style = null; loadedName = ''; get('file').value = '';
+    midi?.stopClock?.({ time: performance.now() }); engine?.stop(); midiPlaying = false;
+    style = null; loadedName = ''; get('file').value = '';
     get('sections').replaceChildren(); get('transport-status').textContent = ''; sound('Choose a style file to begin.');
+    nowPlaying();
+  }
+  function stopAndClear() {
+    clearStyle(); disconnectMidi(); engine?.close(); engine = null;
   }
   function render() {
     const open = Boolean(allowed());
@@ -58,8 +69,10 @@
       gmailLink.hidden = !gmail || status !== 'pending' || navigator.onLine === false;
       if (gmail) gmailLink.href = gmail; else gmailLink.removeAttribute('href');
     }
-    get('badge').textContent = open ? (grant.offline ? 'Approved · offline' : 'Approved') : status === 'pending' ? 'Pending approval' : 'Locked';
-    get('play').disabled = !open || !style || Boolean(decoding);
+    get('badge').textContent = open ? (grant.offline ? 'Lifetime access · offline' : 'Lifetime access') : status === 'pending' ? 'Pending approval' : 'Locked';
+    const validity = get('access-validity');
+    if (validity) { validity.hidden = !open; validity.textContent = open ? 'One-time account approval has no scheduled expiry. Offline access must be renewed online by ' + new Date(grant.expiresAt).toLocaleString() + '. Access may be revoked by the owner.' : ''; }
+    get('play').disabled = !open || !style || Boolean(decoding) || clockMode === 'external';
     get('stop').disabled = !open || !engine;
     if (open && !playerSupported) show('Audio playback is unavailable in this browser. Open the site over HTTPS in a current Chrome, Edge, Firefox, or Safari browser.');
     renderMidi();
@@ -75,7 +88,7 @@
     engine?.setAccessDeadline(deadline);
     show(offline
       ? 'Offline access is valid until ' + new Date(verified.expiresAt).toLocaleString() + '. Open a style saved on this device.'
-      : 'Approved. Choose a style file and press Play.');
+      : 'Lifetime access approved. Choose a style file. Internal clock: press Play; external clock: start your keyboard.');
     render();
     return true;
   }
@@ -188,12 +201,36 @@
   }
   window.MinistryWebPlayer = Object.freeze({setAccount, signOut, loadFile});
   const bpm = get('tempo'), tempoOut = get('tempo-value');
-  function tempo(value) { if (!Number.isFinite(value)) return; value = Math.max(5, Math.min(500, value)); bpm.value = value; tempoOut.value = value.toFixed(2).replace(/\.?0+$/, ''); engine?.setTempo(value); }
-  get('minus').addEventListener('click', () => tempo(Number(bpm.value) - 1));
-  get('plus').addEventListener('click', () => tempo(Number(bpm.value) + 1));
-  bpm.addEventListener('input', () => tempo(Number(bpm.value)));
+  function nowPlaying() {
+    const name = get('now-name'), meter = get('now-meter'), currentTempo = get('now-tempo');
+    if (name) name.textContent = loadedName || 'No style loaded';
+    if (meter) meter.textContent = style ? style.numerator + '/' + style.denominator + ' time' : '—';
+    if (currentTempo) currentTempo.textContent = style ? Math.round(effectiveTempo) + ' BPM · ' + (clockMode === 'external' ? 'External clock' : 'Internal clock') + ' · source ' + Math.round(style.tempo) + ' BPM' : '—';
+  }
+  function tempo(value, persist = false) {
+    if (!Number.isFinite(value)) return;
+    effectiveTempo = Math.max(5, Math.min(500, value));
+    bpm.value = effectiveTempo; tempoOut.value = String(Math.round(effectiveTempo));
+    engine?.setTempo(effectiveTempo); midi?.setTempo?.(effectiveTempo);
+    if (persist && clockMode === 'internal') { internalTempo = effectiveTempo; settings.tempo = internalTempo; saveSettings(); }
+    nowPlaying();
+  }
+  function userTempo(value) { if (clockMode === 'internal') tempo(Math.round(value), true); }
+  get('minus').addEventListener('click', () => userTempo(effectiveTempo - 1));
+  get('plus').addEventListener('click', () => userTempo(effectiveTempo + 1));
+  bpm.addEventListener('input', () => userTempo(Number(bpm.value)));
   const timing = get('timing');
-  timing?.addEventListener('change', () => engine?.setSectionTiming(Number(timing.value)));
+  if (timing && [0,1].includes(settings.timing)) timing.value = settings.timing;
+  timing?.addEventListener('change', () => { settings.timing = Number(timing.value) === 1 ? 1 : 0; saveSettings(); engine?.setSectionTiming(settings.timing); });
+  clockSelect?.addEventListener('change', () => {
+    const next = clockSelect.value === 'external' ? 'external' : 'internal';
+    if (clockMode === next) return;
+    midi?.stopClock?.({ time: performance.now() }); engine?.stop(); midiPlaying = false; midiClock = false;
+    clockMode = next; settings.clockMode = next; saveSettings(); midi?.setClockMode?.(next);
+    if (next === 'internal') tempo(internalTempo || style?.tempo || 120);
+    midiMessage.textContent = next === 'external' ? 'External clock: enable MIDI Clock Out on your keyboard, then use its Start/Stop controls.' : 'Internal clock: the player controls tempo. Select a MIDI output to send clock to your keyboard.';
+    nowPlaying(); render(); refreshTransport();
+  });
   function renderMidi() {
     if (!midiPanel) return;
     if (midiButton) {
@@ -201,10 +238,12 @@
       midiButton.textContent = midi ? (midiReady ? 'Disconnect keyboard' : 'Connecting…') : 'Connect keyboard';
     }
     if (midiSelect) midiSelect.hidden = !midiReady;
+    if (outputSelect) { outputSelect.hidden = !midiReady; outputSelect.disabled = !midiReady || clockMode === 'external'; }
+    if (clockSelect) clockSelect.disabled = !allowed();
     if (midiMessage && !midiSupported) midiMessage.textContent = 'Use the onscreen controls here. For keyboard sync, open the site in a browser with Web MIDI support.';
-    else if (midiMessage && !style) midiMessage.textContent = 'Open a style before connecting a keyboard.';
-    else if (midiMessage && !midiMessage.textContent) midiMessage.textContent = 'Connect a USB MIDI keyboard and enable its MIDI clock output.';
-    bpm.disabled = get('minus').disabled = get('plus').disabled = midiClock;
+    else if (midiMessage && !style && !midiReady) midiMessage.textContent = 'Open a style before connecting a keyboard.';
+    else if (midiMessage && !midiMessage.textContent) midiMessage.textContent = 'Connect a USB MIDI keyboard, then choose Internal or External clock.';
+    bpm.disabled = get('minus').disabled = get('plus').disabled = clockMode === 'external';
   }
   function stopMidiPlayback() {
     midiClock = false;
@@ -213,7 +252,7 @@
   }
   function disconnectMidi(message = '') {
     if (!midi) return;
-    const previous = midi; midi = null; midiReady = false; midiSysex = false; midiInput = ''; ++midiSelection;
+    const previous = midi; midi = null; midiReady = false; midiSysex = false; midiInput = ''; midiOutput = ''; ++midiSelection; ++midiOutputSelection;
     previous.disconnect(); stopMidiPlayback();
     if (midiMessage) midiMessage.textContent = message;
   }
@@ -230,6 +269,23 @@
     if (!midiInput) midiMessage.textContent = inputs.length ? 'Select the keyboard’s MIDI input.' : 'Connect a USB MIDI keyboard and enable its MIDI output.';
     renderMidi();
   }
+  function updateMidiOutputs(outputs) {
+    if (!outputSelect) return;
+    if (midiOutput && !outputs.some(output => output.id === midiOutput)) { midiOutput = ''; ++midiOutputSelection; midi?.stopClock?.({ time: performance.now() }); }
+    const option = (value, text) => { const node = document.createElement('option'); node.value = value; node.textContent = text; return node; };
+    outputSelect.replaceChildren(option('', outputs.length ? 'Choose a MIDI clock output' : 'No MIDI outputs detected'), ...outputs.map(output => option(output.id, output.name)));
+    outputSelect.value = midiOutput; renderMidi();
+  }
+  async function selectMidiOutput(id) {
+    if (!midiReady || !allowed() || !midi?.selectOutput) return;
+    const bridge = midi, selection = ++midiOutputSelection;
+    try {
+      const selected = await bridge.selectOutput(id);
+      if (bridge !== midi || selection !== midiOutputSelection || !allowed() || selected === false) return;
+      midiOutput = id; outputSelect.value = id; settings.output = id; saveSettings();
+      midiMessage.textContent = id ? 'MIDI output ready. Internal clock sends tempo and Start/Stop; use External clock on the keyboard.' : 'MIDI clock output is off.';
+    } catch { if (bridge === midi && selection === midiOutputSelection) { midiOutput = ''; outputSelect.value = ''; midiMessage.textContent = 'Could not open that MIDI output. Reconnect the keyboard and select it again.'; } }
+  }
   async function selectMidiInput(id) {
     if (!midiReady || !allowed()) return;
     const bridge = midi, selection = ++midiSelection;
@@ -241,9 +297,10 @@
       if (midi !== bridge || selection !== midiSelection || !allowed()) return;
       if (selected === false) return;
       midiInput = id; midiSelect.value = id;
+      settings.input = id; saveSettings();
       if (id) midiMessage.textContent = midiSysex
-        ? 'Keyboard ready. Waiting for MIDI clock, Start and supported Yamaha section messages.'
-        : 'Keyboard ready for MIDI clock and transport. Allow System Exclusive messages for Yamaha sections.';
+        ? 'Keyboard ready. Choose Internal clock for player tempo, or External clock to follow the keyboard. Supported Yamaha section controls are enabled.'
+        : 'Keyboard ready. Allow System Exclusive messages for supported Yamaha section controls.';
     } catch {
       if (midi !== bridge || selection !== midiSelection) return;
       midiSelect.value = '';
@@ -254,24 +311,32 @@
     if (!midiSupported || !allowed() || !engine || !style) return;
     if (midi) { disconnectMidi('Keyboard disconnected.'); renderMidi(); return; }
     const active = engine;
-    const armed = () => allowed() && midi === bridge && midiReady && midiInput && engine === active;
+    const armed = () => allowed() && midi === bridge && midiReady && midiInput && engine && style && !decoding;
     const bridge = new window.BrowserStyleMidi({
       onInputs: inputs => { if (midi === bridge) updateMidiInputs(inputs); },
+      onOutputs: outputs => { if (midi === bridge) updateMidiOutputs(outputs); },
       onTempo: value => {
-        if (!armed()) return;
+        if (!armed() || clockMode !== 'external') return;
         midiClock = true; tempo(value);
-        midiMessage.textContent = 'MIDI clock · ' + value + ' BPM'; renderMidi();
+        midiMessage.textContent = 'External MIDI clock · ' + Math.round(value) + ' BPM'; renderMidi();
       },
+      onClock: pulse => { if (armed() && clockMode === 'external') engine.syncExternalClock?.(pulse); },
       onTransport: action => {
-        if (!armed()) return;
-        if (action === 'stop') { midiPlaying = false; active.stop(); return; }
+        if (!armed() || clockMode !== 'external') return;
+        if (action === 'stop') { midiPlaying = false; engine.stop(); refreshTransport(); return; }
         midiPlaying = true;
-        void startAudio(active, action === 'continue');
+        void startAudio(engine, action === 'continue', true);
       },
-      onSection: name => { if (armed()) active.select(name); },
+      onSection: name => { if (armed()) { engine.select(name); refreshTransport(); } },
+      onClockError: error => {
+        if (midi !== bridge || clockMode !== 'internal') return;
+        midiPlaying = false; engine?.stop();
+        midiMessage.textContent = String(error?.message || error || 'MIDI clock stopped. Reconnect the keyboard, then press Play.');
+        renderMidi(); refreshTransport();
+      },
       onClockLost: () => {
-        if (midi !== bridge || !midiInput) return;
-        stopMidiPlayback(); midiMessage.textContent = 'Waiting for MIDI clock. Use Play for manual playback.'; renderMidi();
+        if (midi !== bridge || !midiInput || clockMode !== 'external') return;
+        stopMidiPlayback(); midiMessage.textContent = 'External MIDI clock lost. Playback stopped; restart the keyboard when its clock is ready.'; renderMidi();
       },
     });
     midi = bridge; midiMessage.textContent = 'Allow MIDI access in your browser to connect a keyboard.'; renderMidi();
@@ -280,24 +345,29 @@
       const [, result] = await Promise.all([active.connect(), bridge.connect({ sysex: true })]);
       if (midi !== bridge || !allowed()) return;
       midiReady = true; midiSysex = result.sysexEnabled;
-      updateMidiInputs(result.inputs);
-      if (result.inputs.length === 1) {
-        midiSelect.value = result.inputs[0].id;
-        void selectMidiInput(midiSelect.value);
-      }
+      bridge.setClockMode?.(clockMode); bridge.setTempo?.(effectiveTempo);
+      const inputs = result.inputs || [], outputs = result.outputs || bridge.outputs?.() || [];
+      updateMidiInputs(inputs); updateMidiOutputs(outputs);
+      const savedInput = inputs.find(port => port.id === settings.input);
+      if (savedInput || inputs.length === 1) await selectMidiInput(savedInput?.id || inputs[0].id);
+      const savedOutput = outputs.find(port => port.id === settings.output);
+      if (savedOutput || outputs.length === 1) await selectMidiOutput(savedOutput?.id || outputs[0].id);
     } catch (error) {
       if (midi !== bridge) return;
       disconnectMidi(error?.message || 'MIDI access could not be opened. Check the browser permission and keyboard connection.'); renderMidi();
     }
   });
   midiSelect?.addEventListener('change', () => void selectMidiInput(midiSelect.value));
+  outputSelect?.addEventListener('change', () => void selectMidiOutput(outputSelect.value));
   const effectIds = ['volume','low','mid','high','reverb','room'];
+  const effectDefaults = [80,0,0,0,0,50];
+  effectIds.forEach((id,index) => { const value = settings[id]; if (Number.isFinite(value)) get(id).value = Math.max(index >= 1 && index <= 3 ? -12 : 0, Math.min(index >= 1 && index <= 3 ? 12 : 100, value)); else if (!Number.isFinite(Number(get(id).value))) get(id).value = effectDefaults[index]; });
   function effects() {
     const [v,l,m,h,r,room] = effectIds.map(id => Number(get(id).value));
     [v+'%',l+' dB',m+' dB',h+' dB',r+'%',room+'%'].forEach((value,index) => { get(effectIds[index]+'-value').value = value; });
     engine?.setVolume(v / 100); engine?.setEqualizer(l,m,h); engine?.setReverb(r / 100, room / 100);
   }
-  effectIds.forEach(id => get(id).addEventListener('input', effects));
+  effectIds.forEach(id => get(id).addEventListener('input', () => { settings[id] = Number(get(id).value); saveSettings(); effects(); }));
   function sections() {
     const groups = [
       ['Intro',['Intro A','Intro B','Intro C','Intro D'],['I','II','III','IV']],
@@ -322,6 +392,8 @@
   function refreshTransport() {
     if (!engine || !style) return;
     const current = engine.state();
+    if (!current.playing && clockMode === 'internal') midi?.stopClock?.();
+    nowPlaying();
     const transport = get('transport-status');
     const text = (current.playing ? 'Playing' : 'Stopped') + (current.section ? ' · ' + current.section : '') + (current.pendingSection ? ' · Next: ' + current.pendingSection : '');
     if (transport.textContent === text) return;
@@ -330,8 +402,8 @@
   }
   function loadFile(file) {
     if (!file || typeof file.arrayBuffer !== 'function' || !allowed() || !playerSupported) return false;
-    stopAndClear(); const ticket = trackGeneration;
     if (file.size > 128 * 1024 * 1024) { sound('Choose a style file smaller than 128 MB.'); render(); return false; }
+    clearStyle(); const ticket = trackGeneration;
     sound('Reading ' + file.name + '…');
     let worker;
     try { worker = new Worker('/assets/browser-aus-worker.js'); }
@@ -342,16 +414,16 @@
       decoding = null;
       if (error || !allowed()) { if (error) sound(error); render(); return; }
       try {
-        const candidate = new window.BrowserStyleAudio({
-          onState: () => { if (ticket === trackGeneration) refreshTransport(); },
-          onError: err => { if (ticket === trackGeneration) sound(String(err?.message || err)); }
+        if (!engine) engine = new window.BrowserStyleAudio({
+          onState: () => refreshTransport(),
+          onError: err => { if (allowed()) sound(String(err?.message || err)); }
         });
-        engine = candidate; engine.load(parsed); style = parsed; loadedName = style.name || file.name;
+        engine.load(parsed); style = parsed; loadedName = file.name || style.name || 'Untitled style';
         engine.setAccessDeadline(deadline);
         if (timing) engine.setSectionTiming(Number(timing.value));
-        tempo(style.tempo); effects(); sections(); refreshTransport();
+        tempo(clockMode === 'external' && midiClock ? effectiveTempo : internalTempo || style.tempo); effects(); sections(); refreshTransport();
         sound(loadedName + ' · ' + style.numerator + '/' + style.denominator + ' · ' + style.sections.length + ' audio sections');
-      } catch (e) { stopAndClear(); sound(e.message); }
+      } catch (e) { clearStyle(); sound(e.message); }
       render();
     }
     worker.onmessage = event => done(event.data.error, event.data.style);
@@ -360,14 +432,20 @@
     return true;
   }
   get('file').addEventListener('change', () => loadFile(get('file').files?.[0]));
-  async function startAudio(active, resume = false) {
+  async function startAudio(active, resume = false, external = false) {
+    if (!allowed() || engine !== active || !style || Boolean(decoding) || external !== (clockMode === 'external')) return;
     const ticket = trackGeneration; get('play').disabled = true;
-    try { await active.start({ resume }); if (ticket === trackGeneration && !allowed()) active.stop(); }
+    try {
+      const started = await active.start({ resume, external });
+      if (ticket !== trackGeneration || engine !== active) return;
+      if (!allowed()) { active.stop(); return; }
+      if (started !== false && !external && midiReady && midiOutput) midi?.startClock?.({ audio: active, resume });
+    }
     catch (error) { if (ticket === trackGeneration) sound(error.message || 'Audio could not start.'); }
     finally { render(); refreshTransport(); }
   }
   get('play').addEventListener('click', () => { if (allowed() && engine && style) void startAudio(engine); });
-  get('stop').addEventListener('click', () => { midiPlaying = false; engine?.stop(); refreshTransport(); });
+  get('stop').addEventListener('click', () => { midiPlaying = false; midi?.stopClock?.({ time: performance.now() }); engine?.stop(); refreshTransport(); });
   get('check')?.addEventListener('click', () => void check());
   get('request')?.addEventListener('click', () => void check(true));
   setInterval(() => {
@@ -409,5 +487,5 @@
       render();
     });
   }
-  render();
+  tempo(effectiveTempo); effects(); render();
 })();

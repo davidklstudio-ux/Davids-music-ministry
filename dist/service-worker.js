@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'dmm-player-shell-';
-const CACHE = CACHE_PREFIX + '3';
+const CACHE = CACHE_PREFIX + '4';
 const SHELL = '/offline-player.html';
 const launchPaths = new Set(['/', '/index.html', '/software-access.html']);
 const javascript = /^(text|application)\/(x-)?javascript\b/i;

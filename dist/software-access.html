@@ -41,8 +41,13 @@
     <button class="button" type="button" id="web-request" hidden>Request player access</button>
     <a class="button" id="web-gmail" target="_blank" rel="noopener noreferrer" hidden>Email request in Gmail ↗</a>
   </div>
+  <p id="web-access-validity" class="access-validity" hidden></p>
   <div id="web-controls" hidden>
     <div class="player-console">
+      <div class="now-playing" aria-label="Loaded style">
+        <p class="eyebrow">Current style</p><h3 id="web-now-name">Choose a style</h3>
+        <dl class="style-metadata"><div><dt>Tempo &amp; clock</dt><dd id="web-now-tempo">—</dd></div><div><dt>Time signature</dt><dd id="web-now-meter">—</dd></div></dl>
+      </div>
       <label class="style-file">Open a Yamaha Audio Style (.aus)<input id="web-file" type="file" accept=".aus"></label>
       <p id="web-sound-status" class="hint" role="status">Choose a style file to begin.</p>
       <div class="player-transport">
@@ -51,8 +56,10 @@
       </div>
       <div class="tempo-bank">
         <div class="knob-heading"><label for="web-tempo">Tempo</label><span><output id="web-tempo-value" for="web-tempo">120</output> BPM</span></div>
-        <div class="tempo-controls"><button type="button" class="button secondary" id="web-minus" aria-label="Decrease tempo by 1 BPM">−</button><input type="range" id="web-tempo" min="5" max="500" step="0.01" value="120"><button type="button" class="button secondary" id="web-plus" aria-label="Increase tempo by 1 BPM">+</button></div>
+        <div class="tempo-controls"><button type="button" class="button secondary" id="web-minus" aria-label="Decrease tempo by 1 BPM">−</button><input type="range" id="web-tempo" min="5" max="500" step="1" value="120"><button type="button" class="button secondary" id="web-plus" aria-label="Increase tempo by 1 BPM">+</button></div>
       </div>
+      <label class="clock-mode">Clock source<select id="web-clock-mode"><option value="internal">Internal — player is master</option><option value="external">External — keyboard is master</option></select></label>
+      <p class="hint clock-help">Internal: set BPM here and send MIDI clock through the selected output. External: follow the keyboard’s MIDI clock and transport. Keyboard connections and clock settings stay in place when you load another style.</p>
       <div id="web-sections" class="section-bank" aria-label="Style sections"></div>
       <label class="switch-timing">Section switch timing<select id="web-timing"><option value="0">Measure boundary</option><option value="1">Next beat</option></select></label>
     </div>
@@ -66,8 +73,8 @@
     </details>
     <details class="mixer keyboard-panel" id="web-midi">
       <summary>Connect a Yamaha keyboard</summary>
-      <p class="hint">For Yamaha arranger keyboards, including compatible PSR-S and PSR-SX series models. In desktop Chrome or Edge, connect by USB MIDI and enable MIDI clock output. For section buttons, enable Style Section Control/System Exclusive output when your model supports it. In Safari, use the on-screen controls.</p>
-      <div class="player-actions"><button type="button" class="button secondary" id="web-midi-connect" disabled>Connect keyboard</button><label>Input <select id="web-midi-input" disabled aria-label="MIDI input"><option value="">Select a MIDI input</option></select></label></div>
+      <p class="hint">For compatible Yamaha arranger keyboards, including PSR-S and PSR-SX models. Use desktop Chrome or Edge with USB MIDI. For Internal mode, set the keyboard to receive external MIDI clock; for External mode, enable MIDI clock output on the keyboard. For section buttons, enable Style Section Control/System Exclusive output when supported. In Safari, use the on-screen controls.</p>
+      <div class="player-actions"><button type="button" class="button secondary" id="web-midi-connect" disabled>Connect keyboard</button><label>Input <select id="web-midi-input" disabled aria-label="MIDI input"><option value="">Select a MIDI input</option></select></label><label>Output <select id="web-midi-output" disabled aria-label="MIDI output"><option value="">No MIDI clock output</option></select></label></div>
       <p id="web-midi-status" class="message" role="status">Load an Audio Style before connecting a keyboard.</p>
     </details>
     <details class="mixer">

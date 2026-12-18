@@ -54,3 +54,9 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .email-review-details dt{color:var(--muted)}
 .email-review-details dd{margin:0;overflow-wrap:anywhere}
 @media(max-width:480px){.email-review-details{grid-template-columns:1fr;gap:4px}.email-review-details dd{margin-bottom:10px}}
+
+.now-playing{padding:2px 0 18px;margin-bottom:16px;border-bottom:1px solid #414955}
+.now-playing .eyebrow{margin-bottom:7px}.now-playing h3{margin:0;font-size:clamp(19px,3vw,26px);overflow-wrap:anywhere}
+.style-metadata{display:flex;flex-wrap:wrap;gap:14px 32px;margin:14px 0 0}.style-metadata div{display:grid;gap:2px}.style-metadata dt{font-size:11px;color:var(--muted)}.style-metadata dd{margin:0;font:700 15px Manrope,sans-serif;color:var(--green);font-variant-numeric:tabular-nums}
+.clock-mode{margin-top:14px;max-width:24rem}.clock-help{max-width:68ch}.access-validity{display:inline-block;margin:5px 0 12px;padding:6px 12px;border-radius:7px;border:1px solid #346657;color:var(--green);background:#172b24;font-weight:700;font-size:13px}
+.keyboard-panel .player-actions{align-items:end}.keyboard-panel label{flex:1 1 12rem}.keyboard-panel select{max-width:100%}

@@ -97,6 +97,8 @@ test('approval gates online controls, prepares offline playback and clears on si
   await ready;
   await until(() => !browser.el('controls').hidden);
   assert.equal(browser.store.get(leaseKey), token);
+  assert.equal(browser.el('badge').textContent, 'Lifetime access');
+  assert.match(browser.el('access-validity').textContent, /no scheduled expiry.*Offline access must be renewed/);
 
   const offline = mount({ offline: true, store: browser.store, verify });
   await until(() => !offline.el('controls').hidden);
@@ -197,8 +199,12 @@ test('approved loaded styles route keyboard tempo, section and transport, then d
     return { status: 'approved', license: await issue(account, id, clock) };
   });
   await until(() => !browser.el('controls').hidden);
+  browser.el('clock-mode').value = 'external';
+  browser.el('clock-mode').change();
   assert.equal(browser.app.loadFile(file), true);
   await until(() => !browser.el('midi-connect').disabled);
+  assert.equal(browser.el('now-name').textContent, 'example.aus');
+  assert.equal(browser.el('now-meter').textContent, '4/4 time');
   await browser.el('midi-connect').click();
   await until(() => driver.selected === 'keyboard' && /Keyboard ready/.test(browser.el('midi-status').textContent));
   driver.callbacks.onTempo(125);
@@ -210,7 +216,20 @@ test('approved loaded styles route keyboard tempo, section and transport, then d
   assert.equal(browser.el('tempo').disabled, true);
   driver.callbacks.onClockLost();
   assert.equal(currentAudio.calls.at(-1), 'stop');
-  assert.equal(browser.el('tempo').disabled, false);
+  assert.equal(browser.el('tempo').disabled, true, 'external mode keeps keyboard as tempo authority even when clock is missing');
+  const firstAudio = currentAudio;
+  browser.el('volume').value = 64; browser.el('volume').input();
+  assert.equal(browser.app.loadFile({ ...file, name: 'Favorite beat.aus' }), true);
+  await until(() => browser.el('now-name').textContent === 'Favorite beat.aus');
+  assert.equal(currentAudio, firstAudio, 'style loading retains the armed audio context');
+  assert.equal(driver.disconnected, undefined, 'style loading retains the MIDI connection');
+  assert.equal(driver.selected, 'keyboard');
+  assert.equal(browser.el('clock-mode').value, 'external');
+  assert.equal(browser.el('volume').value, 64);
+  driver.callbacks.onTempo(138.456);
+  assert.equal(browser.el('tempo-value').value, '138');
+  assert.match(browser.el('now-tempo').textContent, /138 BPM.*External clock/);
+  assert.equal(currentAudio.calls.at(-1), 138.456, 'clock precision is retained in audio while UI shows whole BPM');
   revoked = true;
   browser.el('check').click();
   await until(() => browser.el('controls').hidden);
@@ -219,6 +238,87 @@ test('approved loaded styles route keyboard tempo, section and transport, then d
   driver.callbacks.onTransport('start');
   assert.equal(currentAudio.calls.at(-1), 'close');
   assert.equal(browser.store.has(leaseKey), false);
+});
+
+test('internal clock sends player transport to the selected output and restores user settings', async () => {
+  const { issue, verify } = await pair;
+  let driver, currentAudio;
+  class Audio {
+    constructor() { currentAudio = this; this.calls = []; this.playing = false; }
+    load() { this.playing = false; }
+    close() {}
+    connect() {}
+    state() { return { playing: this.playing }; }
+    start() { this.playing = true; this.calls.push('start'); return true; }
+    stop() { this.playing = false; this.calls.push('stop'); }
+    select(name) { this.calls.push(name); }
+    setTempo(value) { this.calls.push(value); }
+    setVolume() {}
+    setEqualizer() {}
+    setReverb() {}
+    setSectionTiming() {}
+    setAccessDeadline() {}
+  }
+  class Worker {
+    terminate() {}
+    postMessage() { this.onmessage({ data: { style: { name: 'Imported style', tempo: 96, numerator: 6, denominator: 8, sections: [{ name: 'Main A' }] } } }); }
+  }
+  class Midi {
+    constructor(callbacks) { driver = this; this.callbacks = callbacks; this.starts = []; }
+    connect() { return { inputs: [{ id: 'in', name: 'Keyboard input' }], outputs: [{ id: 'out', name: 'Keyboard output' }] }; }
+    selectInput(id) { this.input = id; return true; }
+    selectOutput(id) { this.output = id; return true; }
+    setClockMode(mode) { this.mode = mode; }
+    setTempo(value) { this.tempo = value; }
+    startClock(options) { this.starts.push(options); }
+    stopClock(options) { (this.stopOptions ??= []).push(options); this.stops = (this.stops || 0) + 1; }
+    disconnect() {}
+  }
+  const browser = mount({ verify, audio: Audio, worker: Worker, midi: Midi });
+  browser.app.setAccount({ user: account }, async path => {
+    const id = new URL(path, 'https://example.com').searchParams.get('device_id');
+    return { status: 'approved', license: await issue(account, id, clock) };
+  });
+  await until(() => !browser.el('controls').hidden);
+  browser.app.loadFile({ name: 'Worship 6-8.aus', size: 1, arrayBuffer: async () => new ArrayBuffer(1) });
+  await until(() => !browser.el('midi-connect').disabled);
+  assert.equal(browser.el('now-name').textContent, 'Worship 6-8.aus');
+  assert.equal(browser.el('now-meter').textContent, '6/8 time');
+  await browser.el('midi-connect').click();
+  assert.equal(driver.mode, 'internal');
+  assert.equal(driver.input, 'in'); assert.equal(driver.output, 'out');
+  browser.el('plus').click();
+  assert.equal(driver.tempo, 97);
+  driver.callbacks.onTempo(141.12); driver.callbacks.onTransport('start');
+  assert.equal(currentAudio.calls.at(-1), 97, 'incoming keyboard clock cannot overwrite Internal mode');
+  browser.el('play').click(); await tick();
+  assert.equal(driver.starts.length, 1);
+  assert.equal(driver.starts[0].audio, currentAudio);
+  const stopCalls = driver.stopOptions?.length || 0;
+  browser.el('stop').click();
+  assert.ok(Number.isFinite(driver.stopOptions[stopCalls].time), 'explicit Stop overrides any queued natural-ending timestamp');
+  assert.equal(currentAudio.calls.at(-1), 'stop');
+  browser.el('timing').value = '1'; browser.el('timing').change();
+  browser.el('reverb').value = 28; browser.el('reverb').input();
+  const firstDriver = driver, firstAudio = currentAudio;
+  const beforeReload = driver.starts.length;
+  browser.app.loadFile({ name: 'Favorite worship.aus', size: 1, arrayBuffer: async () => new ArrayBuffer(1) });
+  await until(() => browser.el('now-name').textContent === 'Favorite worship.aus');
+  assert.equal(currentAudio, firstAudio);
+  assert.equal(driver, firstDriver);
+  assert.equal(driver.output, 'out'); assert.equal(driver.input, 'in');
+  assert.equal(driver.mode, 'internal'); assert.equal(driver.tempo, 97);
+  assert.equal(driver.starts.length, beforeReload, 'a style load stops playback without silently sending a new Start');
+  assert.equal(currentAudio.playing, false);
+  assert.equal(browser.el('reverb').value, 28);
+  driver.callbacks.onSection('Main B');
+  assert.equal(currentAudio.calls.at(-1), 'Main B', 'section controls retain the same active engine');
+  const restored = mount({ verify, store: browser.store, audio: Audio, worker: Worker, midi: Midi });
+  assert.equal(restored.el('clock-mode').value, 'internal');
+  assert.equal(restored.el('timing').value, 1);
+  assert.equal(restored.el('reverb').value, 28);
+  const saved = JSON.parse(browser.store.get('dmm-web-player-settings'));
+  assert.equal(saved.tempo, 97); assert.equal(saved.input, 'in'); assert.equal(saved.output, 'out');
 });
 
 test('offline playback stays locked for absent, invalid and expired approvals', async () => {
@@ -246,4 +346,95 @@ test('audio output is scheduled to mute independently of a UI timer', () => {
   assert.ok(calls[2][2] > 7.8 && calls[2][2] <= 8);
   audio.setAccessDeadline(performance.now() - 1);
   assert.deepEqual(calls.slice(-2), [['cancel', 3], ['gain', 0, 3]]);
+});
+
+
+async function clockController({ inputs = [], outputs = [{ id: 'out', name: 'Keyboard output' }], connect } = {}) {
+  const { issue, verify } = await pair;
+  const rig = { driver: null, audio: null, sounds: 0 };
+  class Audio {
+    constructor() { rig.audio = this; rig.sounds++; this.playing = false; this.stops = 0; }
+    load() { this.playing = false; }
+    close() { this.closed = true; }
+    connect() {}
+    state() { return { playing: this.playing }; }
+    start() { this.playing = true; return true; }
+    stop() { this.playing = false; this.stops++; }
+    select() {}
+    setTempo() {}
+    setVolume() {}
+    setEqualizer() {}
+    setReverb() {}
+    setSectionTiming() {}
+    setAccessDeadline() {}
+  }
+  class Worker {
+    terminate() {}
+    postMessage() { this.onmessage({ data: { style: { tempo: 120, numerator: 4, denominator: 4, sections: [{ name: 'Main A' }] } } }); }
+  }
+  class Midi {
+    constructor(callbacks) { rig.driver = this; this.callbacks = callbacks; this.starts = 0; this.stops = 0; }
+    connect() { return connect ? connect(this) : { inputs, outputs, sysexEnabled: true }; }
+    selectInput(id) { this.input = id; return true; }
+    selectOutput(id) { this.output = id; return true; }
+    setClockMode(mode) { this.mode = mode; }
+    setTempo() {}
+    startClock() { this.starts++; }
+    stopClock() { this.stops++; }
+    disconnect() { this.disconnected = true; }
+  }
+  rig.browser = mount({ verify, audio: Audio, worker: Worker, midi: Midi });
+  rig.browser.app.setAccount({ user: account }, async path => {
+    const id = new URL(path, 'https://example.com').searchParams.get('device_id');
+    return { status: 'approved', license: await issue(account, id, clock) };
+  });
+  await until(() => !rig.browser.el('controls').hidden);
+  rig.load = async name => {
+    rig.browser.app.loadFile({ name, size: 1, arrayBuffer: async () => new ArrayBuffer(1) });
+    await until(() => rig.browser.el('now-name').textContent === name);
+  };
+  await rig.load('Clock fixture.aus');
+  return rig;
+}
+
+test('Internal master works with output only and input/output loss does not reset standalone audio or settings', async () => {
+  const rig = await clockController();
+  const { browser } = rig;
+  await browser.el('midi-connect').click();
+  assert.equal(rig.driver.input, undefined);
+  assert.equal(rig.driver.output, 'out');
+  browser.el('play').click(); await tick();
+  assert.equal(rig.driver.starts, 1, 'a MIDI input is not required to send master clock');
+  assert.equal(rig.audio.playing, true);
+  rig.driver.callbacks.onInputs([]);
+  assert.equal(rig.audio.playing, true);
+  const stops = rig.driver.stops;
+  rig.driver.callbacks.onOutputs([]);
+  assert.ok(rig.driver.stops > stops);
+  assert.equal(rig.audio.playing, true, 'losing a MIDI output does not stop standalone audio');
+  assert.equal(JSON.parse(browser.store.get('dmm-web-player-settings')).output, 'out', 'the saved port survives a temporary disconnect');
+  assert.equal(browser.el('clock-mode').value, 'internal');
+  rig.driver.callbacks.onClockError(new Error('MIDI timing interrupted. Press Play to restart.'));
+  assert.equal(rig.audio.playing, false);
+  assert.match(browser.el('midi-status').textContent, /MIDI timing interrupted/);
+  assert.equal(browser.el('clock-mode').value, 'internal');
+});
+
+test('a pending MIDI permission result cannot reconnect or open ports after sign-out', async () => {
+  let finish;
+  const rig = await clockController({ connect: () => new Promise(resolve => { finish = resolve; }) });
+  const pending = rig.browser.el('midi-connect').click();
+  await until(() => Boolean(finish));
+  const oldDriver = rig.driver;
+  rig.browser.app.signOut();
+  finish({ inputs: [{ id: 'private-input', name: 'Keyboard' }], outputs: [{ id: 'private-output', name: 'Keyboard' }], sysexEnabled: true });
+  await pending;
+  assert.equal(oldDriver.disconnected, true);
+  assert.equal(oldDriver.input, undefined); assert.equal(oldDriver.output, undefined);
+  assert.equal(rig.audio.closed, true);
+  assert.equal(rig.browser.el('controls').hidden, true);
+  oldDriver.callbacks.onTempo(144);
+  oldDriver.callbacks.onTransport('start');
+  assert.equal(rig.audio.playing, false);
+  assert.equal(rig.browser.store.has(leaseKey), false);
 });
